@@ -18,7 +18,7 @@ permissions:
   contents: read
 jobs:
   xml-duplication-template:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -28,7 +28,7 @@ jobs:
         uses: actions/setup-java@v6
         with:
           distribution: 'temurin'
-          java-version: 25.0.5+100000002.0.LTS
+          java-version: '25'
       - name: Download Simian
         working-directory: ${{ inputs.working-directory }}
         env:

@@ -36,7 +36,7 @@ permissions:
   contents: read
 jobs:
   java-central-release-template:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     steps:
       - name: Check workflow status
         uses: actions/github-script@v9
@@ -79,7 +79,7 @@ jobs:
         uses: actions/setup-java@v6
         with:
           distribution: 'temurin'
-          java-version: 25.0.5+100000002.0.LTS
+          java-version: '25'
       - name: Configure Maven cache
         uses: actions/cache@v6
         with:
