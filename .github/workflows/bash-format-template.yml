@@ -34,9 +34,9 @@ jobs:
       - name: Run bashate
         working-directory: ${{ inputs.workdir }}
         run: |
-          readarray -t files < <(find . -name "*.sh")
+          readarray -t files < <(find . -type f \( -name "*.sh" -o -name "*.bash" \))
           [[ ${#files[@]} -eq 0 ]] && {
-            echo "No '*.sh'. files found.";
+            echo "No '*.sh' or '*.bash' files found.";
             exit 0;
           }
           bashate -i E006,E003 "${files[@]}"
