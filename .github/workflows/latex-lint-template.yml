@@ -29,7 +29,7 @@ jobs:
         with:
           scheme: full
           run: |
-            readarray -t files < <(find "${{ inputs.workdir }}" -name "*.tex")
+            readarray -t files < <(find "${{ inputs.workdir }}" -type f -name "*.tex")
             [[ ${#files[@]} -eq 0 ]] && {
               echo "No '*.tex'. files found.";
               exit 0;
