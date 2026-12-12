@@ -35,6 +35,8 @@ jobs:
           "${mvn}" --errors --batch-mode -DskipTests install "${profiles[@]}"
       - name: Run trivy
         uses: aquasecurity/trivy-action@master
+        env:
+          TRIVY_INCLUDE_DEV_DEPS: true
         with:
           scan-type: "fs"
           scan-ref: "."
