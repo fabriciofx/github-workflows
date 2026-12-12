@@ -26,10 +26,12 @@ jobs:
           persist-credentials: false
       - name: Run typos
         uses: reviewdog/action-typos@v1.21.0
+        with:
+          fail_level: info
       - name: Run misspell
         uses: reviewdog/action-misspell@v1.31.1
         with:
-          fail_level: "error"
+          fail_level: info
           exclude: |
             **/node_modules/**
             **/.git/**

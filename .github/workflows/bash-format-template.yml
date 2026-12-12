@@ -44,5 +44,5 @@ jobs:
         uses: reviewdog/action-shfmt@v1.2.0
         with:
           workdir: ${{ inputs.working-directory }}
-          fail_level: "error"
+          fail_level: info
           shfmt_flags: "-ci -sr -i 2 -bn -bl -mn"
