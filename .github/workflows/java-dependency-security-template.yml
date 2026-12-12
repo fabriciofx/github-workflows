@@ -1,0 +1,43 @@
+# SPDX-FileCopyrightText: Copyright (C) 2025-2026 Fabrício Barros Cabral
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+name: java-dependency-security-template
+'on':
+  workflow_call:
+    inputs:
+      workdir:
+        description: "Set the working directory"
+        required: false
+        default: "."
+        type: string
+defaults:
+  run:
+    shell: bash -xeuo pipefail {0}
+jobs:
+  java-dependency-security-template:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+      - name: Build Maven project
+        working-directory: ${{ inputs.workdir }}
+        run: |
+          [[ -x "mvnw" ]] && mvn="./mvnw" || mvn="mvn"
+          profiles=()
+          if "${mvn}" help:all-profiles | grep "qulice" > /dev/null; then
+            profiles=(-Pqulice)
+          else
+            echo "Warning: 'qulice' profile not found. Building without it."
+          fi
+          "${mvn}" --errors --batch-mode -DskipTests install "${profiles[@]}"
+      - name: Run trivy
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: "fs"
+          scan-ref: "."
+          exit-code: "1"
+          ignore-unfixed: true
+          timeout: "10m0s"

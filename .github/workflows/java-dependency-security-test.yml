@@ -1,0 +1,17 @@
+# SPDX-FileCopyrightText: Copyright (C) 2025-2026 Fabrício Barros Cabral
+# SPDX-License-Identifier: MIT
+---
+# yamllint disable rule:line-length
+name: java-dependency-security-test
+'on':
+  push:
+    branches:
+      - main
+      - master
+permissions:
+  contents: read
+jobs:
+  java-dependency-security-test:
+    uses: fabriciofx/github-workflows/.github/workflows/java-dependency-security-template.yml@main
+    with:
+      workdir: "java/test"

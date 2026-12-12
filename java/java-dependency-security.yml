@@ -12,4 +12,4 @@ permissions:
   contents: read
 jobs:
   java-dependency-security:
-    uses: fabriciofx/github-workflows/.github/workflows/trivy-security-template.yml@main
+    uses: fabriciofx/github-workflows/.github/workflows/java-dependency-security-template.yml@main
