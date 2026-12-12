@@ -6,7 +6,7 @@ name: java-build-with-docker-template
 'on':
   workflow_call:
     inputs:
-      working-directory:
+      workdir:
         description: "Set the working directory"
         required: false
         default: "."
@@ -44,7 +44,7 @@ jobs:
           key: ${{ runner.os }}-jdk-${{ matrix.java }}-maven-${{ github.job }}-${{ hashFiles('**/pom.xml') }}
           restore-keys: ${{ runner.os }}-jdk-${{ matrix.java }}-maven-${{ github.job }}-
       - name: Build Maven project
-        working-directory: ${{ inputs.working-directory }}
+        workdir: ${{ inputs.workdir }}
         run: |
           [[ -x "mvnw" ]] && mvn="./mvnw" || mvn="mvn"
           profiles=()

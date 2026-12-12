@@ -18,4 +18,4 @@ jobs:
   c-cpp-build-test:
     uses: fabriciofx/github-workflows/.github/workflows/c-cpp-build-template.yml@main
     with:
-      working-directory: "c-cpp/test"
+      workdir: "c-cpp/test"

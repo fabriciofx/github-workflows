@@ -6,7 +6,7 @@ name: python-release-template
 'on':
   workflow_call:
     inputs:
-      working-directory:
+      workdir:
         description: "Set the working directory"
         required: false
         default: "."
@@ -30,10 +30,10 @@ jobs:
         with:
           python-version: '3.15'
       - name: Install uv
-        working-directory: ${{ inputs.working-directory }}
+        workdir: ${{ inputs.workdir }}
         run: curl -LsSf https://astral.sh/uv/install.sh | sh
       - name: Build package
-        working-directory: ${{ inputs.working-directory }}
+        workdir: ${{ inputs.workdir }}
         run: |
           if [[ -s uv.lock ]]; then
             uv build
@@ -43,5 +43,5 @@ jobs:
       - name: Release to PyPI
         uses: pypa/gh-action-pypi-publish@cef221092ed1bacb1cc03d23a2d87d1d172e277b
         with:
-          packages-dir: ${{ inputs.working-directory }}
+          packages-dir: ${{ inputs.workdir }}
           verbose: true

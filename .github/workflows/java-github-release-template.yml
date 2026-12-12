@@ -6,7 +6,7 @@ name: java-github-release-template
 'on':
   workflow_call:
     inputs:
-      working-directory:
+      workdir:
         description: "Set the working directory"
         required: false
         default: "."
@@ -73,17 +73,17 @@ jobs:
           key: ${{ runner.os }}-jdk-21-maven-${{ hashFiles('**/pom.xml') }}
           restore-keys: ${{ runner.os }}-jdk-21-maven-
       - name: Download and install xmlstarlet
-        working-directory: ${{ inputs.working-directory }}
+        workdir: ${{ inputs.workdir }}
         run: |
           sudo DPKG_PROGRESS_FD=0 apt-get -y -qq update
           sudo DPKG_PROGRESS_FD=0 apt-get install -y -qq xmlstarlet
       - name: Configure Git
-        working-directory: ${{ inputs.working-directory }}
+        workdir: ${{ inputs.workdir }}
         run: |
           git config --global user.name "${{ github.actor }}"
           git config --global user.email "${{ github.actor }}@users.noreply.github.com"
       - name: Setup Maven settings.xml
-        working-directory: ${{ inputs.working-directory }}
+        workdir: ${{ inputs.workdir }}
         run: |
           # Set settings.xml path
           settings="${HOME}/.m2/settings.xml"
@@ -100,7 +100,7 @@ jobs:
               -t elem -n "password" -v "\${env.GITHUB_TOKEN}" \
             "${settings}"
       - name: Deploy to Github Packages
-        working-directory: ${{ inputs.working-directory }}
+        workdir: ${{ inputs.workdir }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -124,6 +124,6 @@ jobs:
           draft: false
           prerelease: false
           files: |
-            ${{ inputs.working-directory }}/target/${{ github.event.repository.name }}-${{ github.ref_name }}.jar
-            ${{ inputs.working-directory }}/target/${{ github.event.repository.name }}-${{ github.ref_name }}-sources.jar
-            ${{ inputs.working-directory }}/target/${{ github.event.repository.name }}-${{ github.ref_name }}-javadoc.jar
+            ${{ inputs.workdir }}/target/${{ github.event.repository.name }}-${{ github.ref_name }}.jar
+            ${{ inputs.workdir }}/target/${{ github.event.repository.name }}-${{ github.ref_name }}-sources.jar
+            ${{ inputs.workdir }}/target/${{ github.event.repository.name }}-${{ github.ref_name }}-javadoc.jar

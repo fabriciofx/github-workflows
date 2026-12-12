@@ -18,4 +18,4 @@ jobs:
   xml-duplication-test:
     uses: fabriciofx/github-workflows/.github/workflows/xml-duplication-template.yml@main
     with:
-      working-directory: "format/test"
+      workdir: "format/test"

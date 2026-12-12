@@ -18,4 +18,4 @@ jobs:
   bash-format-test:
     uses: fabriciofx/github-workflows/.github/workflows/bash-format-template.yml@main
     with:
-      working-directory: "bash/test"
+      workdir: "bash/test"

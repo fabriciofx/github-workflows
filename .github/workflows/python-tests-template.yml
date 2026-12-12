@@ -6,7 +6,7 @@ name: python-tests-template
 'on':
   workflow_call:
     inputs:
-      working-directory:
+      workdir:
         description: "Set the working directory"
         required: false
         default: "."
@@ -35,10 +35,10 @@ jobs:
         with:
           persist-credentials: false
       - name: Install uv
-        working-directory: ${{ inputs.working-directory }}
+        workdir: ${{ inputs.workdir }}
         run: curl -LsSf https://astral.sh/uv/install.sh | sh
       - name: Install venv and dependencies
-        working-directory: ${{ inputs.working-directory }}
+        workdir: ${{ inputs.workdir }}
         run: |
           if [[ -s Makefile ]]; then
             make install
@@ -50,7 +50,7 @@ jobs:
             pip install -r requirements.txt
           fi
       - name: Recreate certificates
-        working-directory: ${{ inputs.working-directory }}
+        workdir: ${{ inputs.workdir }}
         env:
           SERVER_KEY: ${{ secrets.SSL_SERVER_KEY }}
           SERVER_CRT: ${{ secrets.SSL_SERVER_CRT }}
@@ -63,7 +63,7 @@ jobs:
             echo "${CA_CRT}" | base64 --decode > certificates/ca.crt
           fi
       - name: Run tests
-        working-directory: ${{ inputs.working-directory }}
+        workdir: ${{ inputs.workdir }}
         run: |
           if [[ -s Makefile ]]; then
             make test

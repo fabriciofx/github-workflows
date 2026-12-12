@@ -18,4 +18,4 @@ jobs:
   java-build-test:
     uses: fabriciofx/github-workflows/.github/workflows/java-build-template.yml@main
     with:
-      working-directory: "java/test"
+      workdir: "java/test"

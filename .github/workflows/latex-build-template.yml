@@ -6,7 +6,7 @@ name: latex-build-template
 'on':
   workflow_call:
     inputs:
-      working-directory:
+      workdir:
         description: "Set the working directory"
         required: false
         default: "."
@@ -27,7 +27,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Compile LaTeX document
-        working-directory: ${{ inputs.working-directory }}
+        workdir: ${{ inputs.workdir }}
         run: |
           [[ -s Makefile ]] || {
             echo "Makefile file not found. Please, check your project.";
@@ -37,7 +37,7 @@ jobs:
       - name: Upload documents
         uses: actions/upload-artifact@v7
         env:
-          WORKING_DIR: ${{ inputs.working-directory }}
+          WORKING_DIR: ${{ inputs.workdir }}
         with:
           name: document
           path: "${WORKING_DIR}/*.pdf"

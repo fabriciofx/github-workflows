@@ -15,7 +15,7 @@ jobs:
   java-central-release-test:
     uses: fabriciofx/github-workflows/.github/workflows/java-central-release-template.yml@main
     with:
-      working-directory: "java/test"
+      workdir: "java/test"
     secrets:
       release_keyname: ${{ secrets.GPG_KEYNAME }}
       release_passphrase: ${{ secrets.GPG_PASSPHRASE }}

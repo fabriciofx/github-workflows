@@ -17,4 +17,4 @@ jobs:
   python-release-test:
     uses: fabriciofx/github-workflows/.github/workflows/python-release-template.yml@main
     with:
-      working-directory: "python/test"
+      workdir: "python/test"

@@ -6,7 +6,7 @@ name: xml-duplication-template
 'on':
   workflow_call:
     inputs:
-      working-directory:
+      workdir:
         description: "Set the working directory"
         required: false
         default: "."
@@ -30,14 +30,14 @@ jobs:
           distribution: 'temurin'
           java-version: '25'
       - name: Download Simian
-        working-directory: ${{ inputs.working-directory }}
+        workdir: ${{ inputs.workdir }}
         env:
           TMP: ${{ runner.temp }}
         run: |
           curl -sS -L --retry 3 -o "${TMP}/simian.jar" \
             http://public.yegor256.com/simian.jar
       - name: Check XML duplication
-        working-directory: ${{ inputs.working-directory }}
+        workdir: ${{ inputs.workdir }}
         env:
           TMP: ${{ runner.temp }}
         run: |
