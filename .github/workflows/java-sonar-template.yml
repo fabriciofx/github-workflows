@@ -52,8 +52,8 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ~/.m2/repository
-          key: ubuntu-jdk-21-maven-${{ hashFiles('**/pom.xml') }}
-          restore-keys: ubuntu-jdk-21-maven-
+          key: ubuntu-jdk-25-maven-${{ hashFiles('**/pom.xml') }}
+          restore-keys: ubuntu-jdk-25-maven-
       - name: Build Maven project
         working-directory: ${{ inputs.working-directory }}
         run: |
