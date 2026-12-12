@@ -94,26 +94,21 @@ jobs:
       - name: Configure GPG
         working-directory: ${{ inputs.workdir }}
         env:
-          PRIVATE_KEY: ${{ secrets.release_private_key }}
-          PASSPHRASE: ${{ secrets.release_passphrase }}
-          KEYNAME: ${{ secrets.release_keyname }}
           GPG_TTY: $(tty)
         run: |
-          echo "${PRIVATE_KEY}" | gpg --batch --import
+          echo "${{ secrets.release_private_key }}" | gpg --batch --import
           echo "pinentry-mode loopback" >> "${HOME}/.gnupg/gpg.conf"
           gpgconf --launch gpg-agent
           echo "allow-loopback-pinentry" >> "${HOME}/.gnupg/gpg-agent.conf"
           gpgconf --reload gpg-agent
           # Bootstrapping: forces the key to be initialized and unlocked
           echo "test" | gpg --batch --yes --pinentry-mode loopback \
-            --passphrase "${PASSPHRASE}" -u "${KEYNAME}" -o /dev/null -a --sign
+            --passphrase "${{ secrets.release_passphrase }}" \
+            -u "${{ secrets.release_keyname }}" -o /dev/null -a --sign
       - name: Setup Maven settings.xml
         working-directory: ${{ inputs.workdir }}
         env:
           MAVEN_GPG_PASSPHRASE: ${{ secrets.release_passphrase }}
-          USERNAME: ${{ secrets.release_username }}
-          PASSWORD: ${{ secrets.release_password }}
-          KEYNAME: ${{ secrets.release_keyname }}
         run: |
           # Set settings.xml path
           settings="${HOME}/.m2/settings.xml"
@@ -125,9 +120,9 @@ jobs:
             -s "/*[local-name()='settings']/*[local-name()='servers']/server[last()]" \
               -t elem -n "id" -v "central" \
             -s "/*[local-name()='settings']/*[local-name()='servers']/server[last()]" \
-              -t elem -n "username" -v "${USERNAME}" \
+              -t elem -n "username" -v "${{ secrets.release_username }}" \
             -s "/*[local-name()='settings']/*[local-name()='servers']/server[last()]" \
-              -t elem -n "password" -v "${PASSWORD}" \
+              -t elem -n "password" -v "${{ secrets.release_password }}" \
             "${settings}"
 
           # Add 'gpg' profile
@@ -140,7 +135,7 @@ jobs:
             -s "/*[local-name()='settings']/*[local-name()='profiles']/profile[last()]" \
               -t elem -n "properties" -v "" \
             -s "/*[local-name()='settings']/*[local-name()='profiles']/profile[last()]/properties" \
-              -t elem -n "gpg.keyname" -v "${KEYNAME}" \
+              -t elem -n "gpg.keyname" -v "${{ secrets.release_keyname }}" \
             "${settings}"
       - name: Configure Git
         working-directory: ${{ inputs.workdir }}

@@ -81,11 +81,6 @@ jobs:
             --passphrase "${PASSPHRASE}" -u "${KEYNAME}" -o /dev/null -a --sign
       - name: Setup Maven settings.xml
         working-directory: ${{ inputs.workdir }}
-        env:
-          KEYNAME: ${{ secrets.release_keyname }}
-          PASSPHRASE: ${{ secrets.release_passphrase }}
-          USERNAME: ${{ secrets.release_username }}
-          PASSWORD: ${{ secrets.release_password }}
         run: |
           # Set settings.xml path
           settings="${HOME}/.m2/settings.xml"
@@ -97,9 +92,9 @@ jobs:
             -s "/*[local-name()='settings']/*[local-name()='servers']/server[last()]" \
               -t elem -n "id" -v "oss.sonatype.org" \
             -s "/*[local-name()='settings']/*[local-name()='servers']/server[last()]" \
-              -t elem -n "username" -v "${USERNAME}" \
+              -t elem -n "username" -v "${{ secrets.release_username }}" \
             -s "/*[local-name()='settings']/*[local-name()='servers']/server[last()]" \
-              -t elem -n "password" -v "${PASSWORD}" \
+              -t elem -n "password" -v "${{ secrets.release_password }}" \
             "${settings}"
 
           # Add 'gpg' profile
@@ -112,9 +107,9 @@ jobs:
             -s "/*[local-name()='settings']/*[local-name()='profiles']/profile[last()]" \
               -t elem -n "properties" -v "" \
             -s "/*[local-name()='settings']/*[local-name()='profiles']/profile[last()]/properties" \
-              -t elem -n "gpg.keyname" -v "${KEYNAME}" \
+              -t elem -n "gpg.keyname" -v "${{ secrets.release_keyname }}" \
             -s "/*[local-name()='settings']/*[local-name()='profiles']/profile[last()]/properties" \
-              -t elem -n "gpg.passphrase" -v "${PASSPHRASE}" \
+              -t elem -n "gpg.passphrase" -v "${{ secrets.release_passphrase }}" \
             "${settings}"
       - name: Configure Git
         working-directory: ${{ inputs.workdir }}

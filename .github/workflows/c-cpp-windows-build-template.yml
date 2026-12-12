@@ -66,17 +66,12 @@ jobs:
           make binary-dist
       - name: Prepare packages to distribution
         working-directory: ${{ inputs.workdir }}
-        env:
-          NAME: ${{ steps.props.outputs.name }}
-          VERSION: ${{ steps.props.outputs.version }}
         run: |
           mkdir dist
-          mv "${NAME}-${VERSION}-bin.tar.gz" \
-            "dist/${NAME}-${VERSION}-windows.tar.gz"
+          mv "${{ steps.props.outputs.name }}-${{ steps.props.outputs.version }}-bin.tar.gz" \
+            "dist/${{ steps.props.outputs.name }}-${{ steps.props.outputs.version }}-windows.tar.gz"
       - name: Upload Windows artifacts
         uses: actions/upload-artifact@v7
-        env:
-          WORKING_DIR: ${{ inputs.workdir }}
         with:
           name: windows-dist
-          path: "${WORKING_DIR}/dist/*.tar.gz"
+          path: "${{ inputs.workdir }}/dist/*.tar.gz"
