@@ -18,4 +18,4 @@ jobs:
   ts-duplication-test:
     uses: fabriciofx/github-workflows/.github/workflows/ts-duplication-template.yml@main
     with:
-      workdir: "ts/test"
+      working-directory: "ts/test"

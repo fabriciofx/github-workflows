@@ -14,6 +14,6 @@ jobs:
   java-codecov-test:
     uses: fabriciofx/github-workflows/.github/workflows/java-codecov-template.yml@main
     with:
-      workdir: "java/test"
+      working-directory: "java/test"
     secrets:
       codecov_token: ${{ secrets.CODECOV_TOKEN }}

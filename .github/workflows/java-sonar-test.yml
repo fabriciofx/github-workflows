@@ -14,7 +14,7 @@ jobs:
   java-sonar-test:
     uses: fabriciofx/github-workflows/.github/workflows/java-sonar-template.yml@main
     with:
-      workdir: "java/test"
+      working-directory: "java/test"
     secrets:
       gh_token: ${{ secrets.GITHUB_TOKEN }}
       sr_token: ${{ secrets.SONAR_TOKEN }}

@@ -18,4 +18,4 @@ jobs:
   license-copyright-test:
     uses: fabriciofx/github-workflows/.github/workflows/license-copyright-template.yml@main
     with:
-      workdir: "."
+      working-directory: "."

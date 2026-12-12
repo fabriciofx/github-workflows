@@ -6,7 +6,7 @@ name: java-build-template
 'on':
   workflow_call:
     inputs:
-      workdir:
+      working-directory:
         description: "Set the working directory"
         required: false
         default: "."
@@ -40,7 +40,7 @@ jobs:
           key: ${{ runner.os }}-jdk-${{ matrix.java }}-maven-${{ hashFiles('**/pom.xml') }}
           restore-keys: ${{ runner.os }}-jdk-${{ matrix.java }}-maven-
       - name: Build Maven project
-        workdir: ${{ inputs.workdir }}
+        working-directory: ${{ inputs.working-directory }}
         run: |
           [[ -x "mvnw" ]] && mvn="./mvnw" || mvn="mvn"
           profiles=()
@@ -73,7 +73,7 @@ jobs:
           key: ${{ runner.os }}-jdk-${{ matrix.java }}-maven-${{ github.job }}-${{ hashFiles('**/pom.xml') }}
           restore-keys: ${{ runner.os }}-jdk-${{ matrix.java }}-maven-${{ github.job }}-
       - name: Build Maven project
-        workdir: ${{ inputs.workdir }}
+        working-directory: ${{ inputs.working-directory }}
         run: |
           [[ -x "mvnw" ]] && mvn="./mvnw" || mvn="mvn"
           profiles=()
@@ -107,7 +107,7 @@ jobs:
           restore-keys: ${{ runner.os }}-jdk-${{ matrix.java }}-maven-${{ github.job }}-
       - name: Build Maven project
         shell: cmd
-        workdir: ${{ inputs.workdir }}
+        working-directory: ${{ inputs.working-directory }}
         run: |
           @echo off
           setlocal enabledelayedexpansion

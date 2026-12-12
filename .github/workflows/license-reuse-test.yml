@@ -18,4 +18,4 @@ jobs:
   license-reuse-test:
     uses: fabriciofx/github-workflows/.github/workflows/license-reuse-template.yml@main
     with:
-      workdir: "."
+      working-directory: "."

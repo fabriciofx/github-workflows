@@ -20,4 +20,4 @@ jobs:
   trivy-security-test:
     uses: fabriciofx/github-workflows/.github/workflows/trivy-security-template.yml@main
     with:
-      workdir: "java/test"
+      working-directory: "java/test"

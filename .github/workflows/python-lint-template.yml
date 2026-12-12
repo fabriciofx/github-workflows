@@ -6,7 +6,7 @@ name: python-lint-template
 'on':
   workflow_call:
     inputs:
-      workdir:
+      working-directory:
         description: "Set the working directory"
         required: false
         default: "."
@@ -25,8 +25,8 @@ jobs:
         with:
           persist-credentials: false
       - name: Install ruff
-        workdir: ${{ inputs.workdir }}
+        working-directory: ${{ inputs.working-directory }}
         run: curl -LsSf https://astral.sh/ruff/install.sh | sh
       - name: Lint Python files
-        workdir: ${{ inputs.workdir }}
+        working-directory: ${{ inputs.working-directory }}
         run: ruff check

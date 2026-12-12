@@ -15,4 +15,4 @@ jobs:
   java-github-release-test:
     uses: fabriciofx/github-workflows/.github/workflows/java-github-release-template.yml@main
     with:
-      workdir: "java/test"
+      working-directory: "java/test"

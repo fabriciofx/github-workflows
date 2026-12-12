@@ -18,4 +18,4 @@ jobs:
   c-cpp-duplication-test:
     uses: fabriciofx/github-workflows/.github/workflows/c-cpp-duplication-template.yml@main
     with:
-      workdir: "c-cpp/test"
+      working-directory: "c-cpp/test"

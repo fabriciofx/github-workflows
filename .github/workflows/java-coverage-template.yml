@@ -6,7 +6,7 @@ name: java-coverage-template
 'on':
   workflow_call:
     inputs:
-      workdir:
+      working-directory:
         description: "Set the working directory"
         required: false
         default: "."
@@ -36,7 +36,7 @@ jobs:
           key: ubuntu-jdk-25-maven-${{ hashFiles('**/pom.xml') }}
           restore-keys: ubuntu-jdk-25-maven-
       - name: Checks code coverage
-        workdir: ${{ inputs.workdir }}
+        working-directory: ${{ inputs.working-directory }}
         run: |
           [[ -x "mvnw" ]] && mvn="./mvnw" || mvn="mvn"
           profiles=()

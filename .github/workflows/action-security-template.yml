@@ -6,7 +6,7 @@ name: action-security-template
 'on':
   workflow_call:
     inputs:
-      workdir:
+      working-directory:
         description: "Set the working directory"
         required: false
         default: ".github/workflows/"
@@ -34,4 +34,4 @@ jobs:
         uses: zizmorcore/zizmor-action@629d5d01fe5939a6aeae25c1bd1acd2cfa28e9b2
         with:
           token: ${{ secrets.gh_token }}
-          inputs: ${{ inputs.workdir }}
+          inputs: ${{ inputs.working-directory }}

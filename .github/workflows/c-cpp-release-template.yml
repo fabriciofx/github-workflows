@@ -6,7 +6,7 @@ name: c-cpp-release-template
 'on':
   workflow_call:
     inputs:
-      workdir:
+      working-directory:
         description: "Set the working directory"
         required: false
         default: "."
@@ -29,7 +29,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Install dependencies
-        workdir: ${{ inputs.workdir }}
+        working-directory: ${{ inputs.working-directory }}
         run: |
           if [[ -s apt-packages.txt ]]; then
             sudo apt-get update
@@ -37,7 +37,7 @@ jobs:
               --no-install-recommends < apt-packages.txt
           fi
       - name: Configure and build
-        workdir: ${{ inputs.workdir }}
+        working-directory: ${{ inputs.working-directory }}
         run: |
           [[ -x ./autogen.sh ]] && ./autogen.sh
           [[ -x ./configure ]] && ./configure
@@ -48,7 +48,7 @@ jobs:
           }
           make
       - name: Get properties from configure.ac
-        workdir: ${{ inputs.workdir }}
+        working-directory: ${{ inputs.working-directory }}
         id: props
         run: |
           name="$(sed -n 's/AC_INIT(\[\([^]]*\)\],.*/\1/p' configure.ac)"
@@ -56,15 +56,15 @@ jobs:
           version="$(sed -n 's/AC_INIT(\[[^]]*\], \[\([^]]*\)\], \[[^]]*\])/\1/p' configure.ac)"
           echo "version=${version}" >> "${GITHUB_OUTPUT}"
       - name: Create source package
-        workdir: ${{ inputs.workdir }}
+        working-directory: ${{ inputs.working-directory }}
         run: |
           make dist
       - name: Create Linux binary package
-        workdir: ${{ inputs.workdir }}
+        working-directory: ${{ inputs.working-directory }}
         run: |
           make binary-dist
       - name: Prepare packages to distribution
-        workdir: ${{ inputs.workdir }}
+        working-directory: ${{ inputs.working-directory }}
         env:
           NAME: ${{ steps.props.outputs.name }}
           VERSION: ${{ steps.props.outputs.version }}
@@ -103,14 +103,14 @@ jobs:
             echo "dir=." >> "${GITHUB_OUTPUT}"
           fi
       - name: Install dependencies
-        workdir: ${{ inputs.workdir }}
+        working-directory: ${{ inputs.working-directory }}
         run: |
           if [[ -s brew-packages.txt ]]; then
             brew update
             xargs brew install < brew-packages.txt
           fi
       - name: Configure and build
-        workdir: ${{ inputs.workdir }}
+        working-directory: ${{ inputs.working-directory }}
         run: |
           [[ -x ./autogen.sh ]] && ./autogen.sh
           [[ -x ./configure ]] && ./configure
@@ -121,7 +121,7 @@ jobs:
           }
           make
       - name: Get properties from configure.ac
-        workdir: ${{ inputs.workdir }}
+        working-directory: ${{ inputs.working-directory }}
         id: props
         run: |
           name="$(sed -n 's/AC_INIT(\[\([^]]*\)\],.*/\1/p' configure.ac)"
@@ -129,11 +129,11 @@ jobs:
           version="$(sed -n 's/AC_INIT(\[[^]]*\], \[\([^]]*\)\], \[[^]]*\])/\1/p' configure.ac)"
           echo "version=${version}" >> "${GITHUB_OUTPUT}"
       - name: Create macOS binary package
-        workdir: ${{ inputs.workdir }}
+        working-directory: ${{ inputs.working-directory }}
         run: |
           make binary-dist
       - name: Prepare package to distribution
-        workdir: ${{ inputs.workdir }}
+        working-directory: ${{ inputs.working-directory }}
         env:
           NAME: ${{ steps.props.outputs.name }}
           VERSION: ${{ steps.props.outputs.version }}

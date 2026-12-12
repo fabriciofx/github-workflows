@@ -18,4 +18,4 @@ jobs:
   markdown-lint-test:
     uses: fabriciofx/github-workflows/.github/workflows/markdown-lint-template.yml@main
     with:
-      workdir: "format/test"
+      working-directory: "format/test"

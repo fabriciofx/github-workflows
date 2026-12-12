@@ -18,4 +18,4 @@ jobs:
   latex-lint-test:
     uses: fabriciofx/github-workflows/.github/workflows/latex-lint-template.yml@main
     with:
-      workdir: "latex/test"
+      working-directory: "latex/test"

@@ -14,4 +14,4 @@ jobs:
   java-infer-test:
     uses: fabriciofx/github-workflows/.github/workflows/java-infer-template.yml@main
     with:
-      workdir: "java/test"
+      working-directory: "java/test"

@@ -18,4 +18,4 @@ jobs:
   yaml-lint-test:
     uses: fabriciofx/github-workflows/.github/workflows/yaml-lint-template.yml@main
     with:
-      workdir: "format/test"
+      working-directory: "format/test"

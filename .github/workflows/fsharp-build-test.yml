@@ -18,4 +18,4 @@ jobs:
   fsharp-build-test:
     uses: fabriciofx/github-workflows/.github/workflows/fsharp-build-template.yml@main
     with:
-      workdir: "fsharp/test"
+      working-directory: "fsharp/test"
