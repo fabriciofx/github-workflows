@@ -6,7 +6,7 @@ name: java-codecov-template
 'on':
   workflow_call:
     inputs:
-      working-directory:
+      workdir:
         description: "Set the working directory"
         required: false
         default: "."
@@ -40,7 +40,7 @@ jobs:
           key: ubuntu-jdk-25-maven-${{ hashFiles('**/pom.xml') }}
           restore-keys: ubuntu-jdk-25-maven-
       - name: Run tests
-        working-directory: ${{ inputs.working-directory }}
+        working-directory: ${{ inputs.workdir }}
         run: |
           [[ -x "mvnw" ]] && mvn="./mvnw" || mvn="mvn"
           profiles=()

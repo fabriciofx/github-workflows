@@ -18,4 +18,4 @@ jobs:
   java-duplication-test:
     uses: fabriciofx/github-workflows/.github/workflows/java-duplication-template.yml@main
     with:
-      working-directory: "java/test"
+      workdir: "java/test"

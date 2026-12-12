@@ -18,4 +18,4 @@ jobs:
   js-duplication-test:
     uses: fabriciofx/github-workflows/.github/workflows/js-duplication-template.yml@main
     with:
-      working-directory: "js/test"
+      workdir: "js/test"

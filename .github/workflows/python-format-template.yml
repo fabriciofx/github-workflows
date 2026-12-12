@@ -6,7 +6,7 @@ name: python-format-template
 'on':
   workflow_call:
     inputs:
-      working-directory:
+      workdir:
         description: "Set the working directory"
         required: false
         default: "."
@@ -25,8 +25,8 @@ jobs:
         with:
           persist-credentials: false
       - name: Install ruff
-        working-directory: ${{ inputs.working-directory }}
+        working-directory: ${{ inputs.workdir }}
         run: curl -LsSf https://astral.sh/ruff/install.sh | sh
       - name: Check format
-        working-directory: ${{ inputs.working-directory }}
+        working-directory: ${{ inputs.workdir }}
         run: ruff format --check

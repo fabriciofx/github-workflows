@@ -6,7 +6,7 @@ name: java-sonar-template
 'on':
   workflow_call:
     inputs:
-      working-directory:
+      workdir:
         description: "Set the working directory"
         required: false
         default: "."
@@ -55,7 +55,7 @@ jobs:
           key: ubuntu-jdk-25-maven-${{ hashFiles('**/pom.xml') }}
           restore-keys: ubuntu-jdk-25-maven-
       - name: Build Maven project
-        working-directory: ${{ inputs.working-directory }}
+        working-directory: ${{ inputs.workdir }}
         run: |
           [[ -x "mvnw" ]] && mvn="./mvnw" || mvn="mvn"
           profiles=()
@@ -66,7 +66,7 @@ jobs:
           fi
           "${mvn}" --errors --batch-mode install "${profiles[@]}"
       - name: Create Sonar properties file
-        working-directory: ${{ inputs.working-directory }}
+        working-directory: ${{ inputs.workdir }}
         run: |
           cat > sonar-project.properties <<EOF
           sonar.organization=${{ secrets.sr_organization }}
@@ -83,7 +83,7 @@ jobs:
           sonar.objc.file.suffixes=-
           EOF
       - name: Run Sonar
-        working-directory: ${{ inputs.working-directory }}
+        working-directory: ${{ inputs.workdir }}
         env:
           SONAR_TOKEN: ${{ secrets.sr_token }}
         run: |

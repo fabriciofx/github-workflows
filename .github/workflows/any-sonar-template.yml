@@ -6,7 +6,7 @@ name: any-sonar-template
 'on':
   workflow_call:
     inputs:
-      working-directory:
+      workdir:
         description: "Set the working directory"
         required: false
         default: "."
@@ -24,10 +24,10 @@ name: any-sonar-template
         description: "Sonar Token"
         required: true
       sr_organization:
-        description: "Sonar organization (login)"
+        description: "Sonar Organization (username)"
         required: true
       sr_project_key:
-        description: "Sonar project key"
+        description: "Sonar Project Key"
         required: true
 defaults:
   run:
@@ -44,7 +44,7 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
       - name: Create Sonar properties file
-        working-directory: ${{ inputs.working-directory }}
+        working-directory: ${{ inputs.workdir }}
         run: |
           cat > sonar-project.properties <<EOF
           sonar.organization=${{ secrets.sr_organization }}

@@ -16,6 +16,6 @@ jobs:
   latex-release-test:
     uses: fabriciofx/github-workflows/.github/workflows/latex-release-template.yml@main
     with:
-      working-directory: "latex/test"
+      workdir: "latex/test"
     secrets:
       gh_token: ${{ secrets.GITHUB_TOKEN }}

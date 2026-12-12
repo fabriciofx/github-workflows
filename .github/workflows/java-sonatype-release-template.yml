@@ -6,7 +6,7 @@ name: java-sonatype-release-template
 'on':
   workflow_call:
     inputs:
-      working-directory:
+      workdir:
         description: "Set the working directory"
         required: false
         default: "."
@@ -59,12 +59,12 @@ jobs:
           key: ${{ runner.os }}-jdk-21-maven-${{ hashFiles('**/pom.xml') }}
           restore-keys: ${{ runner.os }}-jdk-21-maven-
       - name: Download and install xmlstarlet
-        working-directory: ${{ inputs.working-directory }}
+        working-directory: ${{ inputs.workdir }}
         run: |
           sudo DPKG_PROGRESS_FD=0 apt-get -y -qq update
           sudo DPKG_PROGRESS_FD=0 apt-get install -y -qq xmlstarlet
       - name: Configure GPG
-        working-directory: ${{ inputs.working-directory }}
+        working-directory: ${{ inputs.workdir }}
         env:
           PRIVATE_KEY: ${{ secrets.release_private_key }}
           PASSPHRASE: ${{ secrets.release_passphrase }}
@@ -80,7 +80,7 @@ jobs:
           echo "test" | gpg --batch --yes --pinentry-mode loopback \
             --passphrase "${PASSPHRASE}" -u "${KEYNAME}" -o /dev/null -a --sign
       - name: Setup Maven settings.xml
-        working-directory: ${{ inputs.working-directory }}
+        working-directory: ${{ inputs.workdir }}
         env:
           KEYNAME: ${{ secrets.release_keyname }}
           PASSPHRASE: ${{ secrets.release_passphrase }}
@@ -117,12 +117,12 @@ jobs:
               -t elem -n "gpg.passphrase" -v "${PASSPHRASE}" \
             "${settings}"
       - name: Configure Git
-        working-directory: ${{ inputs.working-directory }}
+        working-directory: ${{ inputs.workdir }}
         run: |
           git config --global user.name "${{ github.actor }}"
           git config --global user.email "${{ github.actor }}@users.noreply.github.com"
       - name: Release to Maven Central
-        working-directory: ${{ inputs.working-directory }}
+        working-directory: ${{ inputs.workdir }}
         run: |
           [[ "${{ github.ref_name }}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
           [[ -x "mvnw" ]] && mvn="./mvnw" || mvn="mvn"

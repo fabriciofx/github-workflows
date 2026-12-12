@@ -6,7 +6,7 @@ name: latex-lint-template
 'on':
   workflow_call:
     inputs:
-      working-directory:
+      workdir:
         description: "Set the working directory"
         required: false
         default: "."
@@ -28,4 +28,10 @@ jobs:
         uses: xu-cheng/texlive-action@22c04326a5d855880f9d39bb955138bf11c6df80
         with:
           scheme: full
-          run: lacheck *.tex || echo "LaTeX files not found."
+          run: |
+            readarray -t files < <(find "${{ inputs.workdir }}" -name "*.tex")
+            [[ ${#files[@]} -eq 0 ]] && {
+              echo "No '*.tex'. files found.";
+              exit 0;
+            }
+            lacheck "${files[@]}"

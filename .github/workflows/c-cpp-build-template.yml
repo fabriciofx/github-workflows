@@ -6,7 +6,7 @@ name: c-cpp-build-template
 'on':
   workflow_call:
     inputs:
-      working-directory:
+      workdir:
         description: "Set the working directory"
         required: false
         default: "."
@@ -31,7 +31,7 @@ jobs:
           key: ${{ runner.os }}-apt-${{ hashFiles('**/apt-packages.txt') }}
           restore-keys: ${{ runner.os }}-apt-
       - name: Install dependencies
-        working-directory: ${{ inputs.working-directory }}
+        working-directory: ${{ inputs.workdir }}
         run: |
           if [[ -s apt-packages.txt ]]; then
             sudo apt-get update
@@ -39,7 +39,7 @@ jobs:
               --no-install-recommends < apt-packages.txt
           fi
       - name: Configure and build
-        working-directory: ${{ inputs.working-directory }}
+        working-directory: ${{ inputs.workdir }}
         run: |
           [[ -x ./autogen.sh ]] && ./autogen.sh
           [[ -x ./configure ]] && ./configure
@@ -50,7 +50,7 @@ jobs:
           }
           make
       - name: Get properties from configure.ac
-        working-directory: ${{ inputs.working-directory }}
+        working-directory: ${{ inputs.workdir }}
         id: props
         run: |
           name="$(sed -n 's/AC_INIT(\[\([^]]*\)\],.*/\1/p' configure.ac)"
@@ -58,15 +58,15 @@ jobs:
           version="$(sed -n 's/AC_INIT(\[[^]]*\], \[\([^]]*\)\], \[[^]]*\])/\1/p' configure.ac)"
           echo "version=${version}" >> "${GITHUB_OUTPUT}"
       - name: Create source package
-        working-directory: ${{ inputs.working-directory }}
+        working-directory: ${{ inputs.workdir }}
         run: |
           make dist
       - name: Create Linux binary package
-        working-directory: ${{ inputs.working-directory }}
+        working-directory: ${{ inputs.workdir }}
         run: |
           make binary-dist
       - name: Prepare packages to distribution
-        working-directory: ${{ inputs.working-directory }}
+        working-directory: ${{ inputs.workdir }}
         env:
           NAME: ${{ steps.props.outputs.name }}
           VERSION: ${{ steps.props.outputs.version }}
@@ -93,7 +93,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: linux-dist
-          path: "${{ inputs.working-directory }}/dist/*.tar.gz"
+          path: "${{ inputs.workdir }}/dist/*.tar.gz"
   c-cpp-macos-build-template:
     runs-on: macos-26
     steps:
@@ -102,14 +102,14 @@ jobs:
         with:
           persist-credentials: false
       - name: Install dependencies
-        working-directory: ${{ inputs.working-directory }}
+        working-directory: ${{ inputs.workdir }}
         run: |
           if [[ -s brew-packages.txt ]]; then
             brew update
             xargs brew install < brew-packages.txt
           fi
       - name: Configure and build
-        working-directory: ${{ inputs.working-directory }}
+        working-directory: ${{ inputs.workdir }}
         run: |
           [[ -x ./autogen.sh ]] && ./autogen.sh
           [[ -x ./configure ]] && ./configure
@@ -120,7 +120,7 @@ jobs:
           }
           make
       - name: Get properties from configure.ac
-        working-directory: ${{ inputs.working-directory }}
+        working-directory: ${{ inputs.workdir }}
         id: props
         run: |
           name="$(sed -n 's/AC_INIT(\[\([^]]*\)\],.*/\1/p' configure.ac)"
@@ -128,11 +128,11 @@ jobs:
           version="$(sed -n 's/AC_INIT(\[[^]]*\], \[\([^]]*\)\], \[[^]]*\])/\1/p' configure.ac)"
           echo "version=${version}" >> "${GITHUB_OUTPUT}"
       - name: Create macOS binary package
-        working-directory: ${{ inputs.working-directory }}
+        working-directory: ${{ inputs.workdir }}
         run: |
           make binary-dist
       - name: Prepare package to distribution
-        working-directory: ${{ inputs.working-directory }}
+        working-directory: ${{ inputs.workdir }}
         env:
           NAME: ${{ steps.props.outputs.name }}
           VERSION: ${{ steps.props.outputs.version }}
@@ -156,4 +156,4 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: macos-dist
-          path: "${{ inputs.working-directory }}/dist/*.tar.gz"
+          path: "${{ inputs.workdir }}/dist/*.tar.gz"

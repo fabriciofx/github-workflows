@@ -6,7 +6,7 @@ name: bash-format-template
 'on':
   workflow_call:
     inputs:
-      working-directory:
+      workdir:
         description: "Set the working directory"
         required: false
         default: "."
@@ -29,10 +29,10 @@ jobs:
         with:
           python-version: '3.15'
       - name: Install bashate
-        working-directory: ${{ inputs.working-directory }}
+        working-directory: ${{ inputs.workdir }}
         run: pip install bashate
       - name: Run bashate
-        working-directory: ${{ inputs.working-directory }}
+        working-directory: ${{ inputs.workdir }}
         run: |
           readarray -t files < <(find . -name "*.sh")
           [[ ${#files[@]} -eq 0 ]] && {
@@ -43,6 +43,6 @@ jobs:
       - name: Run shfmt
         uses: reviewdog/action-shfmt@v1.2.0
         with:
-          workdir: ${{ inputs.working-directory }}
+          workdir: ${{ inputs.workdir }}
           fail_level: info
           shfmt_flags: "-ci -sr -i 2 -bn -bl -mn"
