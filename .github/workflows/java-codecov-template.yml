@@ -43,10 +43,14 @@ jobs:
         working-directory: ${{ inputs.working-directory }}
         run: |
           [[ -x "mvnw" ]] && mvn="./mvnw" || mvn="mvn"
-          args=(--errors --batch-mode install)
-          profile=$(grep -q "<id>jacoco</id>" pom.xml && echo "-Pjacoco")
-          [[ -n "${profile}" ]] && args+=("${profile}")
-          ${mvn} "${args[@]}"
+          profiles=()
+          if "${mvn}" help:all-profiles | grep "jacoco" > /dev/null; then
+            profiles=(-Pjacoco)
+          else
+            echo "Error: 'jacoco' profile not found. Please, add it to your pom.xml."
+            exit 1
+          fi
+          "${mvn}" --errors --batch-mode install "${profiles[@]}"
       - name: Checks code coverage
         uses: codecov/codecov-action@57e3a136b779b570ffcdbf80b3bdc90e7fab3de2
         with:

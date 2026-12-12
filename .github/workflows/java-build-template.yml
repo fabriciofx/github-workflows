@@ -43,12 +43,13 @@ jobs:
         working-directory: ${{ inputs.working-directory }}
         run: |
           [[ -x "mvnw" ]] && mvn="./mvnw" || mvn="mvn"
-          if ${mvn} help:all-profiles | grep -q "qulice"; then
-            profile="-Pqulice"
+          profiles=()
+          if "${mvn}" help:all-profiles | grep "qulice" > /dev/null; then
+            profiles=(-Pqulice)
           else
             echo "Warning: 'qulice' profile not found. Building without it."
           fi
-          ${mvn} --errors --batch-mode install "${profile}"
+          "${mvn}" --errors --batch-mode install "${profiles[@]}"
   java-macos-build-template:
     runs-on: ${{ matrix.os }}
     strategy:
@@ -75,12 +76,13 @@ jobs:
         working-directory: ${{ inputs.working-directory }}
         run: |
           [[ -x "mvnw" ]] && mvn="./mvnw" || mvn="mvn"
-          if ${mvn} help:all-profiles | grep -q "qulice"; then
-            profile="-Pqulice"
+          profiles=()
+          if "${mvn}" help:all-profiles | grep "qulice" > /dev/null; then
+            profiles=(-Pqulice)
           else
             echo "Warning: 'qulice' profile not found. Building without it."
           fi
-          ${mvn} --errors --batch-mode install "${profile}"
+          "${mvn}" --errors --batch-mode install "${profiles[@]}"
   java-windows-build-template:
     runs-on: ${{ matrix.os }}
     strategy:
@@ -111,9 +113,9 @@ jobs:
           setlocal enabledelayedexpansion
           if exist "mvnw.cmd" (set "M=mvnw.cmd") else (set "M=mvn")
           %M% help:all-profiles | findstr /C:"qulice" >nul
-          if %errorlevel% equ 0 (set "PROFILE=-Pqulice") else (set "PROFILE=")
-          if "!PROFILE!"=="" (
+          if %errorlevel% equ 0 (set "PROFILES=-Pqulice") else (set "PROFILES=")
+          if "!PROFILES!"=="" (
               echo Warning: 'qulice' profile not found. Building without it.
           )
-          %M% --errors --batch-mode install %PROFILE%
+          %M% --errors --batch-mode install %PROFILES%
           endlocal

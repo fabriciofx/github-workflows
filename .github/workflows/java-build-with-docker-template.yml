@@ -47,9 +47,10 @@ jobs:
         working-directory: ${{ inputs.working-directory }}
         run: |
           [[ -x "mvnw" ]] && mvn="./mvnw" || mvn="mvn"
-          if ${mvn} help:all-profiles | grep -q "qulice"; then
-            profile="-Pqulice"
+          profiles=()
+          if "${mvn}" help:all-profiles | grep "qulice" > /dev/null; then
+            profiles=(-Pqulice)
           else
             echo "Warning: 'qulice' profile not found. Building without it."
           fi
-          ${mvn} --errors --batch-mode install "${profile}"
+          "${mvn}" --errors --batch-mode install "${profiles[@]}"

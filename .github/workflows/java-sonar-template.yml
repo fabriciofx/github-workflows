@@ -58,12 +58,13 @@ jobs:
         working-directory: ${{ inputs.working-directory }}
         run: |
           [[ -x "mvnw" ]] && mvn="./mvnw" || mvn="mvn"
-          if ${mvn} help:all-profiles | grep -q "qulice"; then
-            profile="-Pqulice"
+          profiles=()
+          if "${mvn}" help:all-profiles | grep "qulice" > /dev/null; then
+            profiles=(-Pqulice)
           else
             echo "Warning: 'qulice' profile not found. Building without it."
           fi
-          ${mvn} --errors --batch-mode install "${profile}"
+          "${mvn}" --errors --batch-mode install "${profiles[@]}"
       - name: Create Sonar properties file
         working-directory: ${{ inputs.working-directory }}
         run: |
@@ -87,10 +88,11 @@ jobs:
           SONAR_TOKEN: ${{ secrets.sr_token }}
         run: |
           [[ -x "mvnw" ]] && mvn="./mvnw" || mvn="mvn"
-          if ${mvn} help:all-profiles | grep -q "sonar"; then
-            profile="-Psonar"
+          profiles=()
+          if "${mvn}" help:all-profiles | grep "sonar" > /dev/null; then
+            profiles=(-Psonar)
           else
-            echo "Error: 'sonar' profile not found in pom.xml or parent"
+            echo "Error: 'sonar' profile not found. Please, add it to your pom.xml."
             exit 1
           fi
-          ${mvn} --errors --batch-mode verify "${profile}"
+          "${mvn}" --errors --batch-mode verify "${profiles[@]}"

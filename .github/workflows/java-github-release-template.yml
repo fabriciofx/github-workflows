@@ -106,11 +106,16 @@ jobs:
         run: |
           [[ "${{ github.ref_name }}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
           [[ -x "mvnw" ]] && mvn="./mvnw" || mvn="mvn"
-          ${mvn} help:all-profiles | grep -q "github-packages" \
-            || { echo "Error: 'github-packages' profile not found in pom.xml"; exit 1; }
-          ${mvn} versions:set "-DnewVersion=${{ github.ref_name }}"
+          profiles=()
+          if "${mvn}" help:all-profiles | grep "github-packages" > /dev/null; then
+            profiles=(-Pgithub-packages)
+          else
+            echo "Error: 'github-packages' profile not found. Please, add it to your pom.xml"
+            exit 1
+          fi
+          "${mvn}" versions:set "-DnewVersion=${{ github.ref_name }}"
           git commit -am "Release ${{ github.ref_name }}"
-          ${mvn} deploy -Pgithub-packages --errors --batch-mode
+          "${mvn}" --errors --batch-mode deploy "${profiles[@]}"
       - name: Publish to GitHub Releases
         uses: softprops/action-gh-release@153bb8e04406b158c6c84fc1615b65b24149a1fe
         env:

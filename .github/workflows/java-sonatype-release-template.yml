@@ -126,10 +126,19 @@ jobs:
         run: |
           [[ "${{ github.ref_name }}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
           [[ -x "mvnw" ]] && mvn="./mvnw" || mvn="mvn"
-          ${mvn} help:all-profiles | grep -q "sonatype" \
-            || { echo "Error: 'sonatype' profile not found."; exit 1; }
-          ${mvn} help:all-profiles | grep -q "gpg" \
-            || { echo "Error: 'gpg' profile not found."; exit 1; }
-          ${mvn} versions:set "-DnewVersion=${{ github.ref_name }}"
+          profiles=()
+          if "${mvn}" help:all-profiles | grep "sonatype" > /dev/null; then
+            profiles=(-Psonatype)
+          else
+            echo "Error: 'sonatype' profile not found. Please, add it to your pom.xml."
+            exit 1
+          fi
+          if "${mvn}" help:all-profiles | grep "gpg" > /dev/null; then
+            profiles+=(-Pgpg)
+          else
+            echo "Error: 'gpg' profile not found. Please, add it to your pom.xml."
+            exit 1
+          fi
+          "${mvn}" versions:set "-DnewVersion=${{ github.ref_name }}"
           git commit -am "Release ${{ github.ref_name }}"
-          ${mvn} deploy -Psonatype -Pgpg --errors --batch-mode
+          "${mvn}" --errors --batch-mode deploy "${profiles[@]}"
