@@ -29,4 +29,13 @@ jobs:
       - name: Run misspell
         uses: reviewdog/action-misspell@v1.31.1
         with:
-          locale: "US"
+          fail_level: "error"
+          exclude: |
+            **/node_modules/**
+            **/.git/**
+            **/build/**
+            **/dist/**
+            **/out/**
+            **/target/**
+            **/bin/**
+            **/.typos.toml
