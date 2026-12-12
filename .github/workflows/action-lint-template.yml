@@ -19,4 +19,4 @@ jobs:
         with:
           persist-credentials: false
       - name: Run actionlint
-        uses: raven-actions/actionlint@v2.3.0
+        uses: reviewdog/action-actionlint@v1.85.0
