@@ -31,7 +31,7 @@ jobs:
       - name: Install bashate
         working-directory: ${{ inputs.working-directory }}
         run: pip install bashate
-      - name: Check bash format
+      - name: Run bashate
         working-directory: ${{ inputs.working-directory }}
         run: |
           readarray -t files < <(find . -name "*.sh")
@@ -40,3 +40,9 @@ jobs:
             exit 0;
           }
           bashate -i E006,E003 "${files[@]}"
+      - name: Run shfmt
+        uses: reviewdog/action-shfmt@v1.2.0
+        with:
+          workdir: ${{ inputs.working-directory }}
+          fail_level: "error"
+          shfmt_flags: "-ci -sr -i 2 -bn -bl -mn"
