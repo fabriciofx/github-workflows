@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+
+# SPDX-FileCopyrightText: Copyright (C) 2025-2026 Fabrício Barros Cabral
+# SPDX-License-Identifier: MIT
+
+set -euo pipefail
+
+HOME_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+readonly HOME_DIR
+
+languages=(en es pt)
+for language in "${languages[@]}"; do
+  if grep -q "Bash" < <("${HOME_DIR}/hello.sh" -l "${language}" -n "Bash"); then
+    echo "${language}: ok"
+  else
+    echo "${language}: failed" >&2
+    exit 1
+  fi
+done
