@@ -11,6 +11,11 @@ name: java-github-release-template
         required: false
         default: "."
         type: string
+      dry_run:
+        description: "Run every step but skip the publication"
+        required: false
+        default: false
+        type: boolean
 defaults:
   run:
     shell: bash -xeuo pipefail {0}
@@ -25,6 +30,7 @@ jobs:
       packages: write
     steps:
       - name: Check workflow status
+        if: ${{ !inputs.dry_run }}
         uses: actions/github-script@v9
         with:
           script: |
@@ -99,8 +105,15 @@ jobs:
         working-directory: ${{ inputs.workdir }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DRY_RUN: ${{ inputs.dry_run }}
         run: |
-          [[ "${GITHUB_REF_NAME}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
+          version="${GITHUB_REF_NAME}"
+          repository=()
+          if [[ "${DRY_RUN}" == "true" ]]; then
+            version="0.0.0"
+            repository=("-DaltDeploymentRepository=dry-run::file://${PWD}/target/dry-run")
+          fi
+          [[ "${version}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
           [[ -x "mvnw" ]] && mvn="./mvnw" || mvn="mvn"
           profiles=()
           if "${mvn}" help:all-profiles | grep "github-packages" > /dev/null; then
@@ -109,14 +122,20 @@ jobs:
             echo "Error: 'github-packages' profile not found. Please, add it to your pom.xml"
             exit 1
           fi
-          "${mvn}" versions:set "-DnewVersion=${GITHUB_REF_NAME}"
-          git commit -am "Release ${GITHUB_REF_NAME}"
-          "${mvn}" --errors --batch-mode deploy "${profiles[@]}"
+          "${mvn}" versions:set "-DnewVersion=${version}"
+          git commit -am "Release ${version}"
+          "${mvn}" --errors --batch-mode deploy "${profiles[@]}" "${repository[@]}"
       - name: Publish to GitHub Releases
         working-directory: ${{ inputs.workdir }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DRY_RUN: ${{ inputs.dry_run }}
         run: |
+          if [[ "${DRY_RUN}" == "true" ]]; then
+            artifact="target/${GITHUB_REPOSITORY#*/}-0.0.0"
+            ls -l "${artifact}.jar" "${artifact}-sources.jar" "${artifact}-javadoc.jar"
+            exit 0
+          fi
           artifact="target/${GITHUB_REPOSITORY#*/}-${GITHUB_REF_NAME}"
           gh release create "${GITHUB_REF_NAME}" \
             "${artifact}.jar" "${artifact}-sources.jar" "${artifact}-javadoc.jar" \

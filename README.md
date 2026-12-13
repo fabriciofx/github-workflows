@@ -642,6 +642,9 @@ Permissions: `actions: read`, `contents: write` and `packages: write`.
 Inputs:
 
 - `workdir` (default: `.`): Directory of the Maven project.
+- `dry_run` (default: `false`): Use `0.0.0` as the version, skip the check of
+  the other workflow runs, deploy to the local `target/dry-run` directory and
+  list the JARs instead of creating the release.
 
 ```yaml
 'on':
