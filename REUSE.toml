@@ -37,6 +37,7 @@ path = [
     "**/aspell.en.pws",
     "**/DEPENDS.txt",
     "**/*.properties",
+    "**/uv.lock",
     "aspell.en.pws",
     "**/CNAME",
     "DEPENDS.txt",

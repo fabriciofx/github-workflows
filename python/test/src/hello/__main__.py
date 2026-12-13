@@ -1,9 +1,9 @@
 # SPDX-FileCopyrightText: Copyright (C) 2025-2026 Fabrício Barros Cabral
 # SPDX-License-Identifier: MIT
+"""Run the greeting command line interface."""
 
+import sys
 
-def hello() -> str:
-    return "Hello World!\n"
+from hello.cli import main
 
-
-print(hello())
+sys.exit(main())

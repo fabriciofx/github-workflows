@@ -7,11 +7,12 @@ RUFF=ruff
 PYTEST=pytest
 ACTIVATE=. .venv/bin/activate
 
-.PHONY: install tests lint format clean
+.PHONY: install test check format clean
 
 install:
 	$(PYTHON) -m venv .venv
 	$(ACTIVATE) && $(PIP) install -r requirements.txt
+	$(ACTIVATE) && $(PIP) install -e .
 
 test:
 	$(ACTIVATE) && $(PYTEST)
