@@ -98,6 +98,9 @@ jobs:
         os: [windows-2025]
         java: [25]
     steps:
+      - name: Keep LF line endings on checkout
+        run: |
+          git config --global core.autocrlf false
       - name: Checkout repository
         uses: actions/checkout@v7
         with:
