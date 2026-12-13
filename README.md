@@ -56,6 +56,17 @@ secret names suggested below are the ones used by the `*-test.yml` files. The
 `GITHUB_TOKEN` secret is created by GitHub for every workflow run and must not
 be created by hand.
 
+### Duplication
+
+The duplication templates use [Simian](https://simian.quandarypeak.com/) and
+fail when 16 or more significant lines are repeated. In Java, JavaScript,
+Python and C/C++ files, lines between `//simian-off` and `//simian-on` comments
+(`#simian-off` and `#simian-on` in Python) are ignored. The markers must not
+have a space after the comment delimiter, otherwise Simian does not recognize
+them. Since Ruff formats `#simian-off` as `# simian-off`, keep the Python
+markers inside a `# fmt: off` and `# fmt: on` region. Simian does not support
+these markers in CSS, SCSS, Sass, HTML, TypeScript or XML files.
+
 ### Linters
 
 The templates based on [reviewdog](https://github.com/reviewdog) (actionlint,
@@ -285,7 +296,7 @@ Inputs:
 [bashate](https://github.com/openstack/bashate) and
 [shfmt](https://github.com/mvdan/sh) through
 [action-shfmt](https://github.com/reviewdog/action-shfmt). shfmt runs with the
-`-ci -sr -i 2 -bn -bl -mn` flags.
+`-ci -sr -i 2 -bn` flags, and the check fails if it reformats any script.
 
 Inputs:
 
@@ -355,8 +366,8 @@ jobs:
 ### C/C++ Duplication
 
 `c-cpp-duplication-template.yml` checks C/C++ code (`*.c`, `*.cpp`) for
-duplication using [Simian](https://simian.quandarypeak.com/). Blocks between
-`simian-off` and `simian-on` comments are ignored.
+duplication using [Simian](https://simian.quandarypeak.com/), honoring the
+`//simian-off` and `//simian-on` markers.
 
 Inputs:
 
@@ -385,7 +396,10 @@ reach the published artifacts.
 ### Java Build
 
 `java-build-template.yml` builds a Java project on Linux, macOS and Windows.
-If the `qulice` profile exists, it is enabled.
+If the `qulice` profile exists, it is enabled; the profile must bind the
+`check` goal of the
+[qulice-maven-plugin](https://github.com/yegor256/qulice) to an execution,
+otherwise qulice does not run.
 
 Inputs:
 
@@ -451,7 +465,7 @@ Inputs:
 
 `java-duplication-template.yml` checks Java code (`*.java`) for duplication
 using [Simian](https://simian.quandarypeak.com/). Directories named `it` and
-blocks between `simian-off` and `simian-on` comments are ignored.
+lines between the `//simian-off` and `//simian-on` markers are ignored.
 
 Inputs:
 
@@ -817,8 +831,8 @@ jobs:
 ### Python Duplication
 
 `python-duplication-template.yml` checks Python code (`*.py`) for duplication
-using [Simian](https://simian.quandarypeak.com/). Blocks between `simian-off`
-and `simian-on` comments are ignored.
+using [Simian](https://simian.quandarypeak.com/), honoring the `#simian-off`
+and `#simian-on` markers.
 
 Inputs:
 
@@ -827,8 +841,8 @@ Inputs:
 ## Web
 
 The templates below check code for duplication using
-[Simian](https://simian.quandarypeak.com/). Blocks between `simian-off` and
-`simian-on` comments are ignored.
+[Simian](https://simian.quandarypeak.com/). Only JavaScript honors the
+`//simian-off` and `//simian-on` markers.
 
 ### CSS Duplication
 
@@ -876,16 +890,14 @@ Inputs:
 
 `xml-lint-template.yml` checks the formatting of XML files (`*.xml`, `*.xsl`,
 `*.xsd`, `*.xhtml`) using [xcop](https://github.com/yegor256/xcop) through
-[xcop-action](https://github.com/g4s8/xcop-action). Each file must also contain
-the text of the `LICENSE.txt` file in a comment.
+[xcop-action](https://github.com/g4s8/xcop-action).
 
 This template has no inputs or secrets.
 
 ### XML Duplication
 
 `xml-duplication-template.yml` checks XML files (`*.xml`) for duplication using
-[Simian](https://simian.quandarypeak.com/). Blocks between `simian-off` and
-`simian-on` comments are ignored.
+[Simian](https://simian.quandarypeak.com/).
 
 Inputs:
 
