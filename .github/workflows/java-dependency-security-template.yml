@@ -40,6 +40,7 @@ jobs:
         with:
           fail_level: info
           filter_mode: nofilter
+          working_directory: ${{ inputs.workdir }}
           trivy_command: fs
           trivy_target: .
           trivy_flags: --ignore-unfixed --timeout 10m0s

@@ -9,7 +9,7 @@ name: trivy-security-template
       workdir:
         description: "Set the working directory"
         required: false
-        default: ".github/workflows/"
+        default: "."
         type: string
 defaults:
   run:
@@ -29,6 +29,7 @@ jobs:
         with:
           fail_level: info
           filter_mode: nofilter
+          working_directory: ${{ inputs.workdir }}
           trivy_command: fs
           trivy_target: .
           trivy_flags: --ignore-unfixed --timeout 10m0s

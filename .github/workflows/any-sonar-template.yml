@@ -60,5 +60,7 @@ jobs:
           EOF
       - name: Run Sonar
         uses: SonarSource/sonarqube-scan-action@v8.5
+        with:
+          projectBaseDir: ${{ inputs.workdir }}
         env:
           SONAR_TOKEN: ${{ secrets.sr_token }}

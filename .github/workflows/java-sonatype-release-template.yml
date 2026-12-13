@@ -45,6 +45,7 @@ jobs:
           fetch-depth: 0
           ref: ${{ github.ref }}
       - name: Fix detached HEAD
+        working-directory: ${{ inputs.workdir }}
         run: |
           git checkout -B "${GITHUB_HEAD_REF:-${GITHUB_REF_NAME}}"
       - name: Setup Java SDK

@@ -26,6 +26,7 @@ jobs:
           persist-credentials: false
       - name: Check semantic version tag name
         id: workflows
+        working-directory: ${{ inputs.workdir }}
         run: |
           if [[ "${GITHUB_REF_NAME}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
             echo "cancel=false" >> "${GITHUB_OUTPUT}"
@@ -37,6 +38,7 @@ jobs:
           fi
       - name: Cancel all active workflows
         if: steps.workflows.outputs.cancel == 'true'
+        working-directory: ${{ inputs.workdir }}
         run: |
           curl -X POST \
             -H "Authorization: token ${{ secrets.GITHUB_TOKEN }}" \

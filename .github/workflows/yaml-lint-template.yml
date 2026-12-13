@@ -29,3 +29,4 @@ jobs:
         with:
           fail_level: info
           filter_mode: nofilter
+          yamllint_flags: ${{ inputs.workdir }}

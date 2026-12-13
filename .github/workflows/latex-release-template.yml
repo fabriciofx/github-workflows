@@ -23,6 +23,8 @@ permissions:
 jobs:
   latex-build-template:
     uses: fabriciofx/github-workflows/.github/workflows/latex-build-template.yml@main
+    with:
+      workdir: ${{ inputs.workdir }}
   latex-release-template:
     runs-on: ubuntu-latest
     needs: [latex-build-template]
