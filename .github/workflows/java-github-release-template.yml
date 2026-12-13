@@ -82,8 +82,8 @@ jobs:
       - name: Configure Git
         working-directory: ${{ inputs.workdir }}
         run: |
-          git config --global user.name "${{ github.actor }}"
-          git config --global user.email "${{ github.actor }}@users.noreply.github.com"
+          git config --global user.name "${GITHUB_ACTOR}"
+          git config --global user.email "${GITHUB_ACTOR}@users.noreply.github.com"
       - name: Setup Maven settings.xml
         working-directory: ${{ inputs.workdir }}
         run: |
@@ -106,7 +106,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          [[ "${{ github.ref_name }}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
+          [[ "${GITHUB_REF_NAME}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
           [[ -x "mvnw" ]] && mvn="./mvnw" || mvn="mvn"
           profiles=()
           if "${mvn}" help:all-profiles | grep "github-packages" > /dev/null; then
@@ -115,8 +115,8 @@ jobs:
             echo "Error: 'github-packages' profile not found. Please, add it to your pom.xml"
             exit 1
           fi
-          "${mvn}" versions:set "-DnewVersion=${{ github.ref_name }}"
-          git commit -am "Release ${{ github.ref_name }}"
+          "${mvn}" versions:set "-DnewVersion=${GITHUB_REF_NAME}"
+          git commit -am "Release ${GITHUB_REF_NAME}"
           "${mvn}" --errors --batch-mode deploy "${profiles[@]}"
       - name: Publish to GitHub Releases
         uses: softprops/action-gh-release@153bb8e04406b158c6c84fc1615b65b24149a1fe

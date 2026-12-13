@@ -34,10 +34,10 @@ jobs:
       - name: Download Simian
         working-directory: ${{ inputs.workdir }}
         run: |
-          curl -sS -L --retry 3 -o "${{ runner.temp }}/simian.jar" \
+          curl -sS -L --retry 3 -o "${RUNNER_TEMP}/simian.jar" \
             http://public.yegor256.com/simian.jar
       - name: Check C/C++ code duplication
         working-directory: ${{ inputs.workdir }}
         run: |
-          java -jar "${{ runner.temp }}/simian.jar" -threshold=16 \
+          java -jar "${RUNNER_TEMP}/simian.jar" -threshold=16 \
             -ignoreBlocks="simian-off:simian-on" "**/*.{c,cpp}"

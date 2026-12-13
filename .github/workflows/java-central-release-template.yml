@@ -97,20 +97,26 @@ jobs:
         working-directory: ${{ inputs.workdir }}
         env:
           GPG_TTY: $(tty)
+          RELEASE_PRIVATE_KEY: ${{ secrets.release_private_key }}
+          RELEASE_PASSPHRASE: ${{ secrets.release_passphrase }}
+          RELEASE_KEYNAME: ${{ secrets.release_keyname }}
         run: |
-          echo "${{ secrets.release_private_key }}" | gpg --batch --import
+          echo "${RELEASE_PRIVATE_KEY}" | gpg --batch --import
           echo "pinentry-mode loopback" >> "${HOME}/.gnupg/gpg.conf"
           gpgconf --launch gpg-agent
           echo "allow-loopback-pinentry" >> "${HOME}/.gnupg/gpg-agent.conf"
           gpgconf --reload gpg-agent
           # Bootstrapping: forces the key to be initialized and unlocked
           echo "test" | gpg --batch --yes --pinentry-mode loopback \
-            --passphrase "${{ secrets.release_passphrase }}" \
-            -u "${{ secrets.release_keyname }}" -o /dev/null -a --sign
+            --passphrase "${RELEASE_PASSPHRASE}" \
+            -u "${RELEASE_KEYNAME}" -o /dev/null -a --sign
       - name: Setup Maven settings.xml
         working-directory: ${{ inputs.workdir }}
         env:
           MAVEN_GPG_PASSPHRASE: ${{ secrets.release_passphrase }}
+          RELEASE_USERNAME: ${{ secrets.release_username }}
+          RELEASE_PASSWORD: ${{ secrets.release_password }}
+          RELEASE_KEYNAME: ${{ secrets.release_keyname }}
         run: |
           # Set settings.xml path
           settings="${HOME}/.m2/settings.xml"
@@ -122,9 +128,9 @@ jobs:
             -s "/*[local-name()='settings']/*[local-name()='servers']/server[last()]" \
               -t elem -n "id" -v "central" \
             -s "/*[local-name()='settings']/*[local-name()='servers']/server[last()]" \
-              -t elem -n "username" -v "${{ secrets.release_username }}" \
+              -t elem -n "username" -v "${RELEASE_USERNAME}" \
             -s "/*[local-name()='settings']/*[local-name()='servers']/server[last()]" \
-              -t elem -n "password" -v "${{ secrets.release_password }}" \
+              -t elem -n "password" -v "${RELEASE_PASSWORD}" \
             "${settings}"
 
           # Add 'gpg' profile
@@ -137,17 +143,17 @@ jobs:
             -s "/*[local-name()='settings']/*[local-name()='profiles']/profile[last()]" \
               -t elem -n "properties" -v "" \
             -s "/*[local-name()='settings']/*[local-name()='profiles']/profile[last()]/properties" \
-              -t elem -n "gpg.keyname" -v "${{ secrets.release_keyname }}" \
+              -t elem -n "gpg.keyname" -v "${RELEASE_KEYNAME}" \
             "${settings}"
       - name: Configure Git
         working-directory: ${{ inputs.workdir }}
         run: |
-          git config --global user.name "${{ github.actor }}"
-          git config --global user.email "${{ github.actor }}@users.noreply.github.com"
+          git config --global user.name "${GITHUB_ACTOR}"
+          git config --global user.email "${GITHUB_ACTOR}@users.noreply.github.com"
       - name: Release to Maven Central
         working-directory: ${{ inputs.workdir }}
         run: |
-          [[ "${{ github.ref_name }}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
+          [[ "${GITHUB_REF_NAME}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
           [[ -x "mvnw" ]] && mvn="./mvnw" || mvn="mvn"
           profiles=()
           if "${mvn}" help:all-profiles | grep "sonatype" > /dev/null; then
@@ -162,6 +168,6 @@ jobs:
             echo "Error: 'gpg' profile not found. Please, add it to your pom.xml."
             exit 1
           fi
-          "${mvn}" versions:set "-DnewVersion=${{ github.ref_name }}"
-          git commit -am "Release ${{ github.ref_name }}"
+          "${mvn}" versions:set "-DnewVersion=${GITHUB_REF_NAME}"
+          git commit -am "Release ${GITHUB_REF_NAME}"
           "${mvn}" --errors --batch-mode deploy "${profiles[@]}"

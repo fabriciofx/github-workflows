@@ -44,11 +44,15 @@ jobs:
           fetch-depth: 0
       - name: Create Sonar properties file
         working-directory: ${{ inputs.workdir }}
+        env:
+          SR_ORGANIZATION: ${{ secrets.sr_organization }}
+          SR_PROJECT_KEY: ${{ secrets.sr_project_key }}
+          SONAR_HOST_URL: ${{ inputs.sonar_host_url }}
         run: |
           cat > sonar-project.properties <<EOF
-          sonar.organization=${{ secrets.sr_organization }}
-          sonar.projectKey=${{ secrets.sr_project_key }}
-          sonar.host.url=${{ inputs.sonar_host_url }}
+          sonar.organization=${SR_ORGANIZATION}
+          sonar.projectKey=${SR_PROJECT_KEY}
+          sonar.host.url=${SONAR_HOST_URL}
           sonar.sources=.
           sonar.inclusions=**
           sonar.exclusions=node_modules/**,dist/**,build/**

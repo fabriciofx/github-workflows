@@ -68,12 +68,16 @@ jobs:
           fi
       - name: Recreate certificates
         working-directory: ${{ inputs.workdir }}
+        env:
+          SSL_SERVER_KEY: ${{ secrets.ssl_server_key }}
+          SSL_SERVER_CRT: ${{ secrets.ssl_server_crt }}
+          SSL_CA_CRT: ${{ secrets.ssl_ca_crt }}
         run: |
-          if [[ -n "${{ secrets.SSL_SERVER_KEY }}" ]]; then
+          if [[ -n "${SSL_SERVER_KEY}" ]]; then
             mkdir certificates
-            echo "${{ secrets.SSL_SERVER_KEY }}" | base64 --decode > certificates/server.key
-            echo "${{ secrets.SSL_SERVER_CRT }}" | base64 --decode > certificates/server.crt
-            echo "${{ secrets.SSL_CA_CRT }}" | base64 --decode > certificates/ca.crt
+            echo "${SSL_SERVER_KEY}" | base64 --decode > certificates/server.key
+            echo "${SSL_SERVER_CRT}" | base64 --decode > certificates/server.crt
+            echo "${SSL_CA_CRT}" | base64 --decode > certificates/ca.crt
           fi
       - name: Run tests
         working-directory: ${{ inputs.workdir }}
