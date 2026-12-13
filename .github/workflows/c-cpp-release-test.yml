@@ -14,16 +14,9 @@ name: c-cpp-release-test
       - master
 permissions: {}
 jobs:
-  c-cpp-build-test:
-    permissions:
-      contents: read
-    uses: fabriciofx/github-workflows/.github/workflows/c-cpp-build-template.yml@main
-    with:
-      workdir: "c-cpp/test"
   c-cpp-release-test:
     permissions:
       contents: write
-    needs: c-cpp-build-test
     uses: fabriciofx/github-workflows/.github/workflows/c-cpp-release-template.yml@main
     with:
       workdir: "c-cpp/test"

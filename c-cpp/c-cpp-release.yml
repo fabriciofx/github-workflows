@@ -10,10 +10,7 @@ name: c-cpp-release
 permissions:
   contents: read
 jobs:
-  c-cpp-build:
-    uses: fabriciofx/github-workflows/.github/workflows/c-cpp-build-template.yml@main
   c-cpp-release:
-    needs: c-cpp-build
     uses: fabriciofx/github-workflows/.github/workflows/c-cpp-release-template.yml@main
     secrets:
       gh_token: ${{ secrets.GITHUB_TOKEN }}

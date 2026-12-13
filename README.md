@@ -340,11 +340,10 @@ Inputs:
 
 ### C/C++ Release
 
-`c-cpp-release-template.yml` creates a GitHub release named after the pushed
-tag, with automatically generated release notes and the source and binary
-packages of the `linux-dist` and `macos-dist` artifacts, which the C/C++ Build
-template must upload before it, in the same workflow run. The release must not
-exist yet.
+`c-cpp-release-template.yml` builds the project with the C/C++ Build template
+and creates a GitHub release named after the pushed tag, with the source and
+binary packages for Linux and macOS and automatically generated release notes.
+The release must not exist yet.
 
 Permissions: `contents: write`.
 
@@ -365,12 +364,7 @@ Secrets:
     tags:
       - '[0-9]+.[0-9]+.[0-9]+'
 jobs:
-  c-cpp-build:
-    permissions:
-      contents: read
-    uses: fabriciofx/github-workflows/.github/workflows/c-cpp-build-template.yml@main
   c-cpp-release:
-    needs: c-cpp-build
     permissions:
       contents: write
     uses: fabriciofx/github-workflows/.github/workflows/c-cpp-release-template.yml@main
