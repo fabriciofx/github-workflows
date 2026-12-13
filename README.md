@@ -394,7 +394,8 @@ reach the published artifacts.
 
 ### Java Build
 
-`java-build-template.yml` builds a Java project on Linux, macOS and Windows.
+`java-build-template.yml` builds a Java project on Linux, macOS and Windows,
+keeping LF line endings on Windows.
 If the `qulice` profile exists, it is enabled; the profile must bind the
 `check` goal of the
 [qulice-maven-plugin](https://github.com/yegor256/qulice) to an execution,
@@ -655,9 +656,10 @@ Inputs:
 
 ### LaTeX Lint
 
-`latex-lint-template.yml` checks LaTeX files (`*.tex`) using
+`latex-lint-template.yml` checks each LaTeX file (`*.tex`) using
 [lacheck](https://ctan.org/pkg/lacheck) through
-[texlive-action](https://github.com/xu-cheng/texlive-action).
+[texlive-action](https://github.com/xu-cheng/texlive-action), from the file's
+own directory, and fails if lacheck reports any warning.
 
 Inputs:
 
