@@ -35,7 +35,7 @@ jobs:
         working-directory: ${{ inputs.workdir }}
         run: |
           curl -sS -L --retry 3 -o "${RUNNER_TEMP}/simian.jar" \
-            http://public.yegor256.com/simian.jar
+            https://github.com/quandarypeak/simian/releases/download/v4.2.1/simian-4.2.1.jar
       - name: Check JavaScript code duplication
         working-directory: ${{ inputs.workdir }}
         run: |
