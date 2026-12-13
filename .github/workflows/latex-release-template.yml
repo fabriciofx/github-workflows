@@ -27,6 +27,7 @@ jobs:
       workdir: ${{ inputs.workdir }}
   latex-release-template:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     needs: [latex-build-template]
     steps:
       - name: Download PDF

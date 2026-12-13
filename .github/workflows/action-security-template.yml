@@ -21,6 +21,7 @@ defaults:
 jobs:
   action-security-template:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
       actions: read
       contents: read

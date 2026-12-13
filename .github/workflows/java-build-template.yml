@@ -19,6 +19,7 @@ permissions:
 jobs:
   java-linux-build-template:
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     strategy:
       matrix:
         os: [ubuntu-latest]
@@ -52,6 +53,7 @@ jobs:
           "${mvn}" --errors --batch-mode install "${profiles[@]}"
   java-macos-build-template:
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     strategy:
       matrix:
         os: [macos-26]
@@ -85,6 +87,7 @@ jobs:
           "${mvn}" --errors --batch-mode install "${profiles[@]}"
   java-windows-build-template:
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     strategy:
       matrix:
         os: [windows-2025]

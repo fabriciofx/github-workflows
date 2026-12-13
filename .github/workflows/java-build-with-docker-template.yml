@@ -23,6 +23,7 @@ jobs:
         image: docker:29.10.2
         options: --privileged
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     strategy:
       matrix:
         os: [ubuntu-latest]
