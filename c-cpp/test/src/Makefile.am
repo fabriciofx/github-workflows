@@ -5,8 +5,10 @@
 bin_PROGRAMS = hello hello-cpp
 
 # Source files
-hello_SOURCES = hello.c
-hello_cpp_SOURCES = hello-cpp.cpp
+hello_SOURCES = hello.c greeting.c greeting.h
+hello_cpp_SOURCES = hello-cpp.cpp greeter.cpp greeter.hpp
+hello_CFLAGS = -Wall -Wextra -Werror -std=c11
+hello_cpp_CXXFLAGS = -Wall -Wextra -Werror -std=c++17
 
 # Flags
 .PHONY: depend clean-local install-bin-local
