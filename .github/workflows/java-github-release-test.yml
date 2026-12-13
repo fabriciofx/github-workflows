@@ -8,6 +8,8 @@ name: java-github-release-test
     branches:
       - main
       - master
+    tags:
+      - '[0-9]+.[0-9]+.[0-9]+'
   pull_request:
     branches:
       - main
