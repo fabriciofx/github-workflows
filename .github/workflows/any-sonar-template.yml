@@ -17,9 +17,6 @@ name: any-sonar-template
         default: "https://sonarcloud.io"
         type: string
     secrets:
-      gh_token:
-        description: "GitHub Token"
-        required: true
       sr_token:
         description: "Sonar Token"
         required: true
@@ -50,6 +47,7 @@ jobs:
           cat > sonar-project.properties <<EOF
           sonar.organization=${{ secrets.sr_organization }}
           sonar.projectKey=${{ secrets.sr_project_key }}
+          sonar.host.url=${{ inputs.sonar_host_url }}
           sonar.sources=.
           sonar.inclusions=**
           sonar.exclusions=node_modules/**,dist/**,build/**

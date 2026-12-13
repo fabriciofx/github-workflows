@@ -17,9 +17,6 @@ name: java-sonar-template
         default: "https://sonarcloud.io"
         type: string
     secrets:
-      gh_token:
-        description: "GitHub Token"
-        required: true
       sr_token:
         description: "Sonar Token"
         required: true
