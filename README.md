@@ -91,8 +91,7 @@ The templates are grouped by language or purpose:
   `java-coverage-template.yml`, `java-codecov-template.yml`,
   `java-dependency-security-template.yml`, `java-duplication-template.yml`,
   `java-infer-template.yml`, `java-sonar-template.yml`,
-  `java-central-release-template.yml`, `java-sonatype-release-template.yml`,
-  `java-github-release-template.yml`.
+  `java-central-release-template.yml`, `java-github-release-template.yml`.
 - **LaTeX**: `latex-build-template.yml`, `latex-lint-template.yml`,
   `latex-release-template.yml`.
 - **Python**: `python-lint-template.yml`, `python-format-template.yml`,
@@ -600,51 +599,6 @@ gpg --keyserver keyserver.ubuntu.com --send-keys 0123456789ABDEF0
 
 ```bash
 gpg --armor --export-secret-keys 0123456789ABDEF0
-```
-
-### Java Sonatype Release
-
-`java-sonatype-release-template.yml` releases a Java project to
-[Maven Central](https://central.sonatype.com/) through Sonatype when a tag in
-the `MAJOR.MINOR.PATCH` format is pushed. It works like the Java Central
-Release, including the `sonatype` profile and the GPG key, but it does not
-check the other workflow runs before releasing, and it adds the Sonatype
-credentials to the `settings.xml` as the `oss.sonatype.org` server, so the
-`sonatype` profile must use `oss.sonatype.org` as the server ID.
-
-Permissions: `contents: read`.
-
-Inputs:
-
-- `workdir` (default: `.`): Directory of the Maven project.
-
-Secrets:
-
-- `release_keyname`: ID of the GPG key used to sign the artifacts. Suggested
-  secret: `GPG_KEYNAME`.
-- `release_passphrase`: Passphrase of the GPG key. Suggested secret:
-  `GPG_PASSPHRASE`.
-- `release_private_key`: GPG private key, in ASCII armor. Suggested secret:
-  `GPG_PRIVATE_KEY`.
-- `release_username`: Sonatype username. Suggested secret: `OSSRH_USERNAME`.
-- `release_password`: Sonatype password. Suggested secret: `OSSRH_PASSWORD`.
-
-```yaml
-'on':
-  push:
-    tags:
-      - '[0-9]+.[0-9]+.[0-9]+'
-jobs:
-  java-sonatype-release:
-    permissions:
-      contents: read
-    uses: fabriciofx/github-workflows/.github/workflows/java-sonatype-release-template.yml@main
-    secrets:
-      release_keyname: ${{ secrets.GPG_KEYNAME }}
-      release_passphrase: ${{ secrets.GPG_PASSPHRASE }}
-      release_private_key: ${{ secrets.GPG_PRIVATE_KEY }}
-      release_username: ${{ secrets.OSSRH_USERNAME }}
-      release_password: ${{ secrets.OSSRH_PASSWORD }}
 ```
 
 ### Java GitHub Release
