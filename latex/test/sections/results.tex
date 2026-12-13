@@ -1,0 +1,43 @@
+% SPDX-FileCopyrightText: Copyright (C) 2025-2026 Fabrício Barros Cabral
+% SPDX-License-Identifier: MIT
+
+\section{Results}
+\label{sec:results}
+
+Table~\ref{tab:greetings} lists the greetings, and
+Figure~\ref{fig:flow} shows how a greeting is built. The number of
+characters of a greeting $g$ for a name $n$ is given by
+Equation~\eqref{eq:length}:
+\begin{equation}
+  \label{eq:length}
+  |g| = |s| + |n| + 3, \quad \forall n \in \Sigma^{*}
+\end{equation}
+where $s$ is the salute and $\Sigma$ is the alphabet.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Greetings by language}
+  \label{tab:greetings}
+  \begin{tabular}{llr}
+    \toprule
+    Language   & Salute & Length \\
+    \midrule
+    English    & Hello  & 5      \\
+    Spanish    & Hola   & 4      \\
+    Portuguese & Olá    & 3      \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[node distance=3cm, every node/.style={draw, rounded corners}]
+    \node (salute) {Salute};
+    \node (name) [right of=salute] {Name};
+    \node (greeting) [right of=name] {Greeting};
+    \draw[->] (salute) -- (name);
+    \draw[->] (name) -- (greeting);
+  \end{tikzpicture}
+  \caption{Building a greeting}
+  \label{fig:flow}
+\end{figure}
