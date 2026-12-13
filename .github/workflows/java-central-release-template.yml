@@ -113,7 +113,6 @@ jobs:
       - name: Setup Maven settings.xml
         working-directory: ${{ inputs.workdir }}
         env:
-          MAVEN_GPG_PASSPHRASE: ${{ secrets.release_passphrase }}
           RELEASE_USERNAME: ${{ secrets.release_username }}
           RELEASE_PASSWORD: ${{ secrets.release_password }}
           RELEASE_KEYNAME: ${{ secrets.release_keyname }}
@@ -152,6 +151,8 @@ jobs:
           git config --global user.email "${GITHUB_ACTOR}@users.noreply.github.com"
       - name: Release to Maven Central
         working-directory: ${{ inputs.workdir }}
+        env:
+          MAVEN_GPG_PASSPHRASE: ${{ secrets.release_passphrase }}
         run: |
           [[ "${GITHUB_REF_NAME}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
           [[ -x "mvnw" ]] && mvn="./mvnw" || mvn="mvn"
