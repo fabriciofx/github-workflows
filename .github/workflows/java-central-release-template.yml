@@ -11,6 +11,11 @@ name: java-central-release-template
         required: false
         default: "."
         type: string
+      dry_run:
+        description: "Run every step but skip the publication"
+        required: false
+        default: false
+        type: boolean
     secrets:
       release_keyname:
         description: "GPG key name"
@@ -40,6 +45,7 @@ jobs:
       contents: read
     steps:
       - name: Check workflow status
+        if: ${{ !inputs.dry_run }}
         uses: actions/github-script@v9
         with:
           script: |
@@ -147,8 +153,15 @@ jobs:
         working-directory: ${{ inputs.workdir }}
         env:
           MAVEN_GPG_PASSPHRASE: ${{ secrets.release_passphrase }}
+          DRY_RUN: ${{ inputs.dry_run }}
         run: |
-          [[ "${GITHUB_REF_NAME}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
+          version="${GITHUB_REF_NAME}"
+          options=()
+          if [[ "${DRY_RUN}" == "true" ]]; then
+            version="0.0.0"
+            options=(-DskipPublishing=true)
+          fi
+          [[ "${version}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
           [[ -x "mvnw" ]] && mvn="./mvnw" || mvn="mvn"
           profiles=()
           if "${mvn}" help:all-profiles | grep "sonatype" > /dev/null; then
@@ -163,6 +176,13 @@ jobs:
             echo "Error: 'gpg' profile not found. Please, add it to your pom.xml."
             exit 1
           fi
-          "${mvn}" versions:set "-DnewVersion=${GITHUB_REF_NAME}"
-          git commit -am "Release ${GITHUB_REF_NAME}"
-          "${mvn}" --errors --batch-mode deploy "${profiles[@]}"
+          "${mvn}" versions:set "-DnewVersion=${version}"
+          git commit -am "Release ${version}"
+          "${mvn}" --errors --batch-mode deploy "${profiles[@]}" "${options[@]}"
+          if [[ "${DRY_RUN}" == "true" ]]; then
+            compgen -G "target/*.asc" > /dev/null || {
+              echo "Error: artifacts were not signed. Please, check your GPG secrets."
+              exit 1
+            }
+            ls -l target/*.jar target/*.asc
+          fi

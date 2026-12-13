@@ -551,6 +551,9 @@ Permissions: `actions: read` and `contents: read`.
 Inputs:
 
 - `workdir` (default: `.`): Directory of the Maven project.
+- `dry_run` (default: `false`): Use `0.0.0` as the version, skip the check of
+  the other workflow runs, and build and sign the bundle without uploading it
+  to Maven Central, failing if the artifacts were not signed.
 
 Secrets:
 
