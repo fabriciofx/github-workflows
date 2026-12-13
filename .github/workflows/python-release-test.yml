@@ -5,8 +5,13 @@
 name: python-release-test
 'on':
   push:
-    tags:
-      - '[0-9]+.[0-9]+.[0-9]+'
+    branches:
+      - main
+      - master
+  pull_request:
+    branches:
+      - main
+      - master
 defaults:
   run:
     shell: bash -xeuo pipefail {0}
@@ -19,3 +24,4 @@ jobs:
     uses: fabriciofx/github-workflows/.github/workflows/python-release-template.yml@main
     with:
       workdir: "python/test"
+      dry_run: true

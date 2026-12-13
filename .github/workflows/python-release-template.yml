@@ -11,6 +11,11 @@ name: python-release-template
         required: false
         default: "."
         type: string
+      dry_run:
+        description: "Run every step but skip the publication"
+        required: false
+        default: false
+        type: boolean
 defaults:
   run:
     shell: bash -xeuo pipefail {0}
@@ -42,7 +47,12 @@ jobs:
           else
             python -m build
           fi
+      - name: Check package
+        working-directory: ${{ inputs.workdir }}
+        run: |
+          uvx twine check --strict dist/*
       - name: Release to PyPI
+        if: ${{ !inputs.dry_run }}
         uses: pypa/gh-action-pypi-publish@cef221092ed1bacb1cc03d23a2d87d1d172e277b
         with:
           packages-dir: ${{ inputs.workdir }}/dist

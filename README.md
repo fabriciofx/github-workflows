@@ -774,7 +774,8 @@ jobs:
 ### Python Release
 
 `python-release-template.yml` builds a Python package, with `uv build` when
-there is a `uv.lock` or with `python -m build` otherwise, and publishes it to
+there is a `uv.lock` or with `python -m build` otherwise, checks it with
+[twine](https://twine.readthedocs.io/) and publishes it to
 [PyPI](https://pypi.org/) using
 [trusted publishing](https://docs.pypi.org/trusted-publishers/), so no secret
 is needed. To configure it, add a trusted publisher to your PyPI project with
@@ -788,6 +789,8 @@ Permissions: `contents: read` and `id-token: write`.
 Inputs:
 
 - `workdir` (default: `.`): Directory of the Python project.
+- `dry_run` (default: `false`): Build and check the package without
+  publishing it.
 
 ```yaml
 'on':
