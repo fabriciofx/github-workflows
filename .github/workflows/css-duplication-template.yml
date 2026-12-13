@@ -33,8 +33,6 @@ jobs:
           java-version: '25'
       - name: Download Simian
         working-directory: ${{ inputs.workdir }}
-        env:
-          TMP:
         run: |
           curl -sS -L --retry 3 -o "${RUNNER_TEMP}/simian.jar" \
             http://public.yegor256.com/simian.jar
