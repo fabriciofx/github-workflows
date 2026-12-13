@@ -16,7 +16,7 @@ name: python-tests-template
         description: "SSL Server key"
         required: false
       ssl_server_crt:
-        description: "SSL Server certicate"
+        description: "SSL Server certificate"
         required: false
       ssl_ca_crt:
         description: "SSL certificate"
