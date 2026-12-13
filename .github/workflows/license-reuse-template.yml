@@ -5,12 +5,6 @@
 name: license-reuse-template
 'on':
   workflow_call:
-    inputs:
-      workdir:
-        description: "Set the working directory"
-        required: false
-        default: "."
-        type: string
 defaults:
   run:
     shell: bash -xeuo pipefail {0}

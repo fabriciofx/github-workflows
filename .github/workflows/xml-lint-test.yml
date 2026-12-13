@@ -17,5 +17,3 @@ permissions:
 jobs:
   xml-lint-test:
     uses: fabriciofx/github-workflows/.github/workflows/xml-lint-template.yml@main
-    with:
-      workdir: "format/test"
