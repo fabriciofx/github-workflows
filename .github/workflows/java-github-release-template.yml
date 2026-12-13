@@ -14,15 +14,15 @@ name: java-github-release-template
 defaults:
   run:
     shell: bash -xeuo pipefail {0}
-permissions:
-  actions: read
-  security-events: write
-  contents: write
-  packages: write
+permissions: {}
 jobs:
   java-github-release-template:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      actions: read
+      contents: write
+      packages: write
     steps:
       - name: Check workflow status
         uses: actions/github-script@v9

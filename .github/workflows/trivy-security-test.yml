@@ -12,12 +12,11 @@ name: trivy-security-test
     branches:
       - main
       - master
-permissions:
-  actions: read
-  contents: read
-  security-events: write
+permissions: {}
 jobs:
   trivy-security-test:
+    permissions:
+      contents: read
     uses: fabriciofx/github-workflows/.github/workflows/trivy-security-template.yml@main
     with:
       workdir: "java/test"

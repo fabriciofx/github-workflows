@@ -10,11 +10,12 @@ name: python-release-test
 defaults:
   run:
     shell: bash -xeuo pipefail {0}
-permissions:
-  id-token: write
-  contents: read
+permissions: {}
 jobs:
   python-release-test:
+    permissions:
+      contents: read
+      id-token: write
     uses: fabriciofx/github-workflows/.github/workflows/python-release-template.yml@main
     with:
       workdir: "python/test"

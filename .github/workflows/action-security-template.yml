@@ -18,6 +18,7 @@ name: action-security-template
 defaults:
   run:
     shell: bash -xeuo pipefail {0}
+permissions: {}
 jobs:
   action-security-template:
     runs-on: ubuntu-latest

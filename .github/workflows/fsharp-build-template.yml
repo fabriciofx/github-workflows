@@ -14,17 +14,18 @@ name: fsharp-build-template
 defaults:
   run:
     shell: bash -xeuo pipefail {0}
-permissions:
-  contents: read
 env:
   # Stop wasting time caching packages
   DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
   # Disable sending usage data to Microsoft
   DOTNET_CLI_TELEMETRY_OPTOUT: true
+permissions: {}
 jobs:
   fsharp-build-template:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
+    permissions:
+      contents: read
     strategy:
       matrix:
         os: [ubuntu-latest, macos-26, windows-2025]

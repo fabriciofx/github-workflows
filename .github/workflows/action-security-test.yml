@@ -12,12 +12,13 @@ name: action-security-test
     branches:
       - main
       - master
-permissions:
-  actions: read
-  contents: read
-  security-events: write
+permissions: {}
 jobs:
   action-security-test:
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
     uses: fabriciofx/github-workflows/.github/workflows/action-security-template.yml@main
     secrets:
       gh_token: ${{ secrets.GITHUB_TOKEN }}

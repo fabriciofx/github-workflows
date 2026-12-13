@@ -7,8 +7,9 @@ name: check-semver-tag-test
   push:
     tags:
       - '*'
-permissions:
-  contents: read
+permissions: {}
 jobs:
   check-semver-tag-test:
+    permissions:
+      actions: write
     uses: fabriciofx/github-workflows/.github/workflows/check-semver-tag-template.yml@main

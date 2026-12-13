@@ -14,12 +14,13 @@ name: java-build-template
 defaults:
   run:
     shell: bash -xeuo pipefail {0}
-permissions:
-  contents: read
+permissions: {}
 jobs:
   java-linux-build-template:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
+    permissions:
+      contents: read
     strategy:
       matrix:
         os: [ubuntu-latest]
@@ -54,6 +55,8 @@ jobs:
   java-macos-build-template:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
+    permissions:
+      contents: read
     strategy:
       matrix:
         os: [macos-26]
@@ -88,6 +91,8 @@ jobs:
   java-windows-build-template:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
+    permissions:
+      contents: read
     strategy:
       matrix:
         os: [windows-2025]

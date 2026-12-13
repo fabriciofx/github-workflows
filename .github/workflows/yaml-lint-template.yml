@@ -14,12 +14,13 @@ name: yaml-lint-template
 defaults:
   run:
     shell: bash -xeuo pipefail {0}
-permissions:
-  contents: read
+permissions: {}
 jobs:
   yaml-lint-template:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: read
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7

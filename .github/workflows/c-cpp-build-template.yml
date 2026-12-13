@@ -14,12 +14,13 @@ name: c-cpp-build-template
 defaults:
   run:
     shell: bash -xeuo pipefail {0}
-permissions:
-  contents: read
+permissions: {}
 jobs:
   c-cpp-linux-build-template:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: read
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -95,6 +96,8 @@ jobs:
   c-cpp-macos-build-template:
     runs-on: macos-26
     timeout-minutes: 30
+    permissions:
+      contents: read
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7

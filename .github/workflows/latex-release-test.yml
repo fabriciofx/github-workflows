@@ -10,10 +10,11 @@ name: latex-release-test
 defaults:
   run:
     shell: bash -xeuo pipefail {0}
-permissions:
-  contents: write
+permissions: {}
 jobs:
   latex-release-test:
+    permissions:
+      contents: write
     uses: fabriciofx/github-workflows/.github/workflows/latex-release-template.yml@main
     with:
       workdir: "latex/test"

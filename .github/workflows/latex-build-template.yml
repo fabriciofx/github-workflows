@@ -14,12 +14,13 @@ name: latex-build-template
 defaults:
   run:
     shell: bash -xeuo pipefail {0}
-permissions:
-  contents: read
+permissions: {}
 jobs:
   latex-build-template:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: read
     container:
       image: ghcr.io/xu-cheng/texlive-debian:latest
     steps:

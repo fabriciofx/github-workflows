@@ -30,14 +30,13 @@ name: java-sonatype-release-template
 defaults:
   run:
     shell: bash -xeuo pipefail {0}
-permissions:
-  actions: read
-  security-events: write
-  contents: read
+permissions: {}
 jobs:
   java-sonatype-release-template:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: read
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7

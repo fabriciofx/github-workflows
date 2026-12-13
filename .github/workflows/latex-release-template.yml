@@ -18,16 +18,19 @@ name: latex-release-template
 defaults:
   run:
     shell: bash -xeuo pipefail {0}
-permissions:
-  contents: write
+permissions: {}
 jobs:
   latex-build-template:
+    permissions:
+      contents: read
     uses: fabriciofx/github-workflows/.github/workflows/latex-build-template.yml@main
     with:
       workdir: ${{ inputs.workdir }}
   latex-release-template:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: write
     needs: [latex-build-template]
     steps:
       - name: Download PDF

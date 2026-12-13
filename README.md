@@ -35,8 +35,11 @@ jobs:
       sr_project_key: ${{ secrets.SONAR_PROJECT_KEY }}
 ```
 
-Every job has a timeout of 30 minutes. All inputs are optional. Secrets are
-required unless stated otherwise. The `*-test.yml` files in
+Every job has a timeout of 30 minutes and only the permissions it needs.
+Since a called workflow cannot use more permissions than the calling workflow
+grants, the calling workflow must grant at least `contents: read`, plus the
+permissions listed for the template, if any. All inputs are optional. Secrets
+are required unless stated otherwise. The `*-test.yml` files in
 `.github/workflows` are working examples of how to call each template.
 
 ## Workflows
@@ -90,6 +93,7 @@ Secrets:
 `check-semver-tag-template.yml` checks whether the pushed tag follows the
 `MAJOR.MINOR.PATCH` format of [Semantic Versioning](https://semver.org/) and
 cancels the workflow run if it does not. Use it in workflows triggered by tags.
+The calling workflow must grant the `actions: write` permission.
 
 This template has no inputs or secrets.
 
@@ -217,7 +221,7 @@ Inputs:
 
 `c-cpp-release-template.yml` builds the project on Linux and macOS and
 publishes the source and binary packages in a GitHub release named after the
-pushed tag.
+pushed tag. The calling workflow must grant the `contents: write` permission.
 
 Inputs:
 
@@ -353,7 +357,8 @@ Secrets:
 `MAJOR.MINOR.PATCH` format is pushed. The tag becomes the project version.
 Before releasing, it checks that no other workflow run for the latest commit of
 the `main` branch has failed or is still running. The `pom.xml` must contain
-the `sonatype` and `gpg` profiles.
+the `sonatype` and `gpg` profiles. The calling workflow must grant the
+`actions: read` permission.
 
 Inputs:
 
@@ -429,7 +434,7 @@ format is pushed. The tag becomes the project version. Before releasing, it
 checks that no other workflow run for the latest commit of the `main` branch
 has failed or is still running. The `pom.xml` must contain the
 `github-packages` profile. The calling workflow must grant the
-`contents: write` and `packages: write` permissions.
+`actions: read`, `contents: write` and `packages: write` permissions.
 
 Inputs:
 
@@ -461,7 +466,8 @@ Inputs:
 
 `latex-release-template.yml` compiles a LaTeX document with the LaTeX Build
 template and publishes the generated PDF files in a GitHub release named after
-the pushed tag.
+the pushed tag. The calling workflow must grant the `contents: write`
+permission.
 
 Inputs:
 

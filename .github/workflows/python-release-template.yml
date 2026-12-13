@@ -14,13 +14,14 @@ name: python-release-template
 defaults:
   run:
     shell: bash -xeuo pipefail {0}
-permissions:
-  id-token: write
-  contents: read
+permissions: {}
 jobs:
   python-release-template:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7

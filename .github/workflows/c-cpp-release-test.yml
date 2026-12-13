@@ -7,12 +7,15 @@ name: c-cpp-release-test
   push:
     tags:
       - '[0-9]+.[0-9]+.[0-9]+'
-permissions:
-  contents: read
+permissions: {}
 jobs:
   c-cpp-build-test:
+    permissions:
+      contents: read
     uses: fabriciofx/github-workflows/.github/workflows/c-cpp-build-template.yml@main
   c-cpp-release-test:
+    permissions:
+      contents: write
     needs: c-cpp-build-test
     uses: fabriciofx/github-workflows/.github/workflows/c-cpp-release-template.yml@main
     secrets:
