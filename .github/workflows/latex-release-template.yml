@@ -11,10 +11,10 @@ name: latex-release-template
         required: false
         default: "."
         type: string
-      dry_run:
-        description: "Run every step but skip the publication"
+      publishing:
+        description: "Publish the release; set false to only test the workflow"
         required: false
-        default: false
+        default: true
         type: boolean
     secrets:
       gh_token:
@@ -46,9 +46,9 @@ jobs:
       - name: Release document
         env:
           GH_TOKEN: ${{ secrets.gh_token }}
-          DRY_RUN: ${{ inputs.dry_run }}
+          PUBLISHING: ${{ inputs.publishing }}
         run: |
-          if [[ "${DRY_RUN}" == "true" ]]; then
+          if [[ "${PUBLISHING}" == "false" ]]; then
             ls -l artifacts/*.pdf
             exit 0
           fi

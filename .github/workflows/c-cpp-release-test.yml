@@ -20,6 +20,6 @@ jobs:
     uses: fabriciofx/github-workflows/.github/workflows/c-cpp-release-template.yml@main
     with:
       workdir: "c-cpp/test"
-      dry_run: true
+      publishing: false
     secrets:
       gh_token: ${{ secrets.GITHUB_TOKEN }}

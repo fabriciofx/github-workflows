@@ -11,10 +11,10 @@ name: python-release-template
         required: false
         default: "."
         type: string
-      dry_run:
-        description: "Run every step but skip the publication"
+      publishing:
+        description: "Publish the release; set false to only test the workflow"
         required: false
-        default: false
+        default: true
         type: boolean
 defaults:
   run:
@@ -52,7 +52,7 @@ jobs:
         run: |
           uvx twine check --strict dist/*
       - name: Release to PyPI
-        if: ${{ !inputs.dry_run }}
+        if: ${{ inputs.publishing }}
         uses: pypa/gh-action-pypi-publish@cef221092ed1bacb1cc03d23a2d87d1d172e277b
         with:
           packages-dir: ${{ inputs.workdir }}/dist

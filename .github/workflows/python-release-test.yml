@@ -24,4 +24,4 @@ jobs:
     uses: fabriciofx/github-workflows/.github/workflows/python-release-template.yml@main
     with:
       workdir: "python/test"
-      dry_run: true
+      publishing: false

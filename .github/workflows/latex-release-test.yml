@@ -23,6 +23,6 @@ jobs:
     uses: fabriciofx/github-workflows/.github/workflows/latex-release-template.yml@main
     with:
       workdir: "latex/test"
-      dry_run: true
+      publishing: false
     secrets:
       gh_token: ${{ secrets.GITHUB_TOKEN }}

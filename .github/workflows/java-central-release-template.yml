@@ -11,10 +11,10 @@ name: java-central-release-template
         required: false
         default: "."
         type: string
-      dry_run:
-        description: "Run every step but skip the publication"
+      publishing:
+        description: "Publish the release; set false to only test the workflow"
         required: false
-        default: false
+        default: true
         type: boolean
     secrets:
       release_keyname:
@@ -45,7 +45,7 @@ jobs:
       contents: read
     steps:
       - name: Check workflow status
-        if: ${{ !inputs.dry_run }}
+        if: ${{ inputs.publishing }}
         uses: actions/github-script@v9
         with:
           script: |
@@ -153,11 +153,11 @@ jobs:
         working-directory: ${{ inputs.workdir }}
         env:
           MAVEN_GPG_PASSPHRASE: ${{ secrets.release_passphrase }}
-          DRY_RUN: ${{ inputs.dry_run }}
+          PUBLISHING: ${{ inputs.publishing }}
         run: |
           version="${GITHUB_REF_NAME}"
           options=()
-          if [[ "${DRY_RUN}" == "true" ]]; then
+          if [[ "${PUBLISHING}" == "false" ]]; then
             version="0.0.0"
             options=(-DskipPublishing=true)
           fi
@@ -179,7 +179,7 @@ jobs:
           "${mvn}" versions:set "-DnewVersion=${version}"
           git commit -am "Release ${version}"
           "${mvn}" --errors --batch-mode deploy "${profiles[@]}" "${options[@]}"
-          if [[ "${DRY_RUN}" == "true" ]]; then
+          if [[ "${PUBLISHING}" == "false" ]]; then
             compgen -G "target/*.asc" > /dev/null || {
               echo "Error: artifacts were not signed. Please, check your GPG secrets."
               exit 1

@@ -11,10 +11,10 @@ name: java-github-release-template
         required: false
         default: "."
         type: string
-      dry_run:
-        description: "Run every step but skip the publication"
+      publishing:
+        description: "Publish the release; set false to only test the workflow"
         required: false
-        default: false
+        default: true
         type: boolean
 defaults:
   run:
@@ -30,7 +30,7 @@ jobs:
       packages: write
     steps:
       - name: Check workflow status
-        if: ${{ !inputs.dry_run }}
+        if: ${{ inputs.publishing }}
         uses: actions/github-script@v9
         with:
           script: |
@@ -105,11 +105,11 @@ jobs:
         working-directory: ${{ inputs.workdir }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          DRY_RUN: ${{ inputs.dry_run }}
+          PUBLISHING: ${{ inputs.publishing }}
         run: |
           version="${GITHUB_REF_NAME}"
           repository=()
-          if [[ "${DRY_RUN}" == "true" ]]; then
+          if [[ "${PUBLISHING}" == "false" ]]; then
             version="0.0.0"
             repository=("-DaltDeploymentRepository=dry-run::file://${PWD}/target/dry-run")
           fi
@@ -129,9 +129,9 @@ jobs:
         working-directory: ${{ inputs.workdir }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          DRY_RUN: ${{ inputs.dry_run }}
+          PUBLISHING: ${{ inputs.publishing }}
         run: |
-          if [[ "${DRY_RUN}" == "true" ]]; then
+          if [[ "${PUBLISHING}" == "false" ]]; then
             artifact="target/${GITHUB_REPOSITORY#*/}-0.0.0"
             ls -l "${artifact}.jar" "${artifact}-sources.jar" "${artifact}-javadoc.jar"
             exit 0

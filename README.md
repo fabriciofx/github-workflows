@@ -69,11 +69,33 @@ these markers in CSS, SCSS, Sass, HTML, TypeScript or XML files.
 
 ### Releases
 
-The release templates accept a `dry_run` input (default: `false`). When it is
-`true`, they run every step, including the build, the signing and the checks
-of what would be published, but skip the publication itself. This allows
-testing a release on every push or pull request, without a tag and without
-publishing anything, as the `*-release-test.yml` files of this repository do.
+The release templates accept a `publishing` input (default: `true`). When it is
+`true`, they publish the release to the Central Portal, GitHub Packages, GitHub
+releases or PyPI. When it is `false`, they only test the release: they run
+every step, including the build, the signing and the checks of what would be
+published, but skip the publication itself. This allows testing a release on
+every push or pull request, without a tag and without publishing anything, as
+the `*-release-test.yml` files of this repository do.
+
+```yaml
+name: latex-release-test
+'on':
+  push:
+    branches:
+      - main
+  pull_request:
+permissions: {}
+jobs:
+  latex-release-test:
+    permissions:
+      contents: write
+    uses: fabriciofx/github-workflows/.github/workflows/latex-release-template.yml@main
+    with:
+      workdir: "paper"
+      publishing: false
+    secrets:
+      gh_token: ${{ secrets.GITHUB_TOKEN }}
+```
 
 ### Linters
 
@@ -350,8 +372,8 @@ Permissions: `contents: write`.
 Inputs:
 
 - `workdir` (default: `.`): Directory where the project is built.
-- `dry_run` (default: `false`): List the packages instead of creating the
-  release.
+- `publishing` (default: `true`): Create the release. When `false`, list the
+  packages instead.
 
 Secrets:
 
@@ -545,9 +567,10 @@ Permissions: `actions: read` and `contents: read`.
 Inputs:
 
 - `workdir` (default: `.`): Directory of the Maven project.
-- `dry_run` (default: `false`): Use `0.0.0` as the version, skip the check of
-  the other workflow runs, and build and sign the bundle without uploading it
-  to Maven Central, failing if the artifacts were not signed.
+- `publishing` (default: `true`): Publish to Maven Central. When `false`, use
+  `0.0.0` as the version, skip the check of the other workflow runs, and build
+  and sign the bundle without uploading it, failing if the artifacts were not
+  signed.
 
 Secrets:
 
@@ -639,9 +662,10 @@ Permissions: `actions: read`, `contents: write` and `packages: write`.
 Inputs:
 
 - `workdir` (default: `.`): Directory of the Maven project.
-- `dry_run` (default: `false`): Use `0.0.0` as the version, skip the check of
-  the other workflow runs, deploy to the local `target/dry-run` directory and
-  list the JARs instead of creating the release.
+- `publishing` (default: `true`): Deploy to GitHub Packages and create the
+  release. When `false`, use `0.0.0` as the version, skip the check of the
+  other workflow runs, deploy to the local `target/dry-run` directory and list
+  the JARs instead of creating the release.
 
 ```yaml
 'on':
@@ -693,8 +717,8 @@ Permissions: `contents: write`.
 Inputs:
 
 - `workdir` (default: `.`): Directory of the LaTeX document.
-- `dry_run` (default: `false`): List the PDF files instead of creating the
-  release.
+- `publishing` (default: `true`): Create the release. When `false`, list the
+  PDF files instead.
 
 Secrets:
 
@@ -789,8 +813,8 @@ Permissions: `contents: read` and `id-token: write`.
 Inputs:
 
 - `workdir` (default: `.`): Directory of the Python project.
-- `dry_run` (default: `false`): Build and check the package without
-  publishing it.
+- `publishing` (default: `true`): Publish to PyPI. When `false`, build and
+  check the package without publishing it.
 
 ```yaml
 'on':
