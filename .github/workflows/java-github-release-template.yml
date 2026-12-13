@@ -113,13 +113,11 @@ jobs:
           git commit -am "Release ${GITHUB_REF_NAME}"
           "${mvn}" --errors --batch-mode deploy "${profiles[@]}"
       - name: Publish to GitHub Releases
-        uses: softprops/action-gh-release@153bb8e04406b158c6c84fc1615b65b24149a1fe
+        working-directory: ${{ inputs.workdir }}
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          draft: false
-          prerelease: false
-          files: |
-            ${{ inputs.workdir }}/target/${{ github.event.repository.name }}-${{ github.ref_name }}.jar
-            ${{ inputs.workdir }}/target/${{ github.event.repository.name }}-${{ github.ref_name }}-sources.jar
-            ${{ inputs.workdir }}/target/${{ github.event.repository.name }}-${{ github.ref_name }}-javadoc.jar
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          artifact="target/${GITHUB_REPOSITORY#*/}-${GITHUB_REF_NAME}"
+          gh release create "${GITHUB_REF_NAME}" \
+            "${artifact}.jar" "${artifact}-sources.jar" "${artifact}-javadoc.jar" \
+            --repo "${GITHUB_REPOSITORY}"
