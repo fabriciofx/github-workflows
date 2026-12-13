@@ -114,16 +114,13 @@ jobs:
           key: ${{ runner.os }}-jdk-${{ matrix.java }}-maven-${{ github.job }}-${{ hashFiles('**/pom.xml') }}
           restore-keys: ${{ runner.os }}-jdk-${{ matrix.java }}-maven-${{ github.job }}-
       - name: Build Maven project
-        shell: cmd
         working-directory: ${{ inputs.workdir }}
         run: |
-          @echo off
-          setlocal enabledelayedexpansion
-          if exist "mvnw.cmd" (set "M=mvnw.cmd") else (set "M=mvn")
-          %M% help:all-profiles | findstr /C:"qulice" >nul
-          if %errorlevel% equ 0 (set "PROFILES=-Pqulice") else (set "PROFILES=")
-          if "!PROFILES!"=="" (
-              echo Warning: 'qulice' profile not found. Building without it.
-          )
-          %M% --errors --batch-mode install %PROFILES%
-          endlocal
+          [[ -x "mvnw" ]] && mvn="./mvnw" || mvn="mvn"
+          profiles=()
+          if "${mvn}" help:all-profiles | grep "qulice" > /dev/null; then
+            profiles=(-Pqulice)
+          else
+            echo "Warning: 'qulice' profile not found. Building without it."
+          fi
+          "${mvn}" --errors --batch-mode install "${profiles[@]}"
