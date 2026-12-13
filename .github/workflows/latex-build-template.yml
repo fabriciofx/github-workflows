@@ -22,7 +22,7 @@ jobs:
     permissions:
       contents: read
     container:
-      image: ghcr.io/xu-cheng/texlive-debian:latest
+      image: ghcr.io/xu-cheng/texlive-debian:20261001@sha256:78ac2204b8df113aca0561e8f173ad5b89ee51e90795173d2fe9bcf0fbce162e
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
