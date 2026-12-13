@@ -1,0 +1,27 @@
+// SPDX-FileCopyrightText: Copyright (C) 2025-2026 Fabrício Barros Cabral
+// SPDX-License-Identifier: MIT
+
+@use "sass:math";
+
+$breakpoints: (
+  "small": 600px,
+  "medium": 900px,
+  "large": 1200px
+);
+
+@mixin respond-to($name) {
+  @media (min-width: map-get($breakpoints, $name)) {
+    @content;
+  }
+}
+
+@function rem($pixels, $base: 16px) {
+  @return math.div($pixels, $base) * 1rem;
+}
+
+@each $name, $size in $breakpoints {
+  .container-#{$name} {
+    max-width: $size;
+    margin: 0 auto;
+  }
+}

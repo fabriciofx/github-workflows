@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+SPDX-FileCopyrightText: Copyright (C) 2025-2026 Fabrício Barros Cabral
+SPDX-License-Identifier: MIT
+-->
+<?xml-stylesheet type="text/xsl" href="catalog.xsl"?>
+<catalog xmlns="https://github.com/fabriciofx/github-workflows/catalog" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="https://github.com/fabriciofx/github-workflows/catalog catalog.xsd" version="1.0">
+  <greeting language="en" default="true">
+    <text>Hello</text>
+    <description><![CDATA[Used when <language> is not set & no locale is found]]></description>
+  </greeting>
+  <greeting language="es">
+    <text>Hola</text>
+  </greeting>
+  <greeting language="pt">
+    <text>Olá</text>
+  </greeting>
+</catalog>

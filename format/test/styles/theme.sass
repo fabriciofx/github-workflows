@@ -1,0 +1,17 @@
+// SPDX-FileCopyrightText: Copyright (C) 2025-2026 Fabrício Barros Cabral
+// SPDX-License-Identifier: MIT
+
+@use "mixins"
+
+$themes: (light: #ffffff, dark: #1e1e1e)
+
+=themed($background)
+  background: $background
+  color: if(lightness($background) > 50%, #000000, #ffffff)
+
+@each $name, $background in $themes
+  .theme-#{$name}
+    +themed($background)
+
+    @include mixins.respond-to("medium")
+      padding: mixins.rem(24px)

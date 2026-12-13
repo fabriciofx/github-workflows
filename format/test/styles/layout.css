@@ -1,0 +1,66 @@
+/*
+ * SPDX-FileCopyrightText: Copyright (C) 2025-2026 Fabrício Barros Cabral
+ * SPDX-License-Identifier: MIT
+ */
+
+:root {
+    --primary: #3498db;
+    --secondary: #2c3e50;
+    --spacing: 1rem;
+}
+
+.site-header {
+    display: flex;
+    justify-content: space-between;
+    padding: var(--spacing);
+    background: var(--secondary);
+}
+
+.menu {
+    display: flex;
+    gap: var(--spacing);
+}
+
+.menu a[aria-current="page"] {
+    font-weight: bold;
+    text-decoration: underline;
+}
+
+.sidebar {
+    float: right;
+    width: 25%;
+}
+
+@media (max-width: 600px) {
+    .site-header {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        float: none;
+        width: 100%;
+    }
+}
+
+table {
+    border-collapse: collapse;
+    border-spacing: 0;
+}
+
+caption {
+    font-weight: bold;
+    padding: var(--spacing);
+}
+
+th, td {
+    border: 1px solid var(--secondary);
+    padding: calc(var(--spacing) / 2);
+}
+
+blockquote, q {
+    quotes: none;
+}
+
+ol, ul {
+    list-style: none;
+}
