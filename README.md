@@ -74,8 +74,8 @@ The release templates accept a `publishing` input (default: `true`). When it is
 releases or PyPI. When it is `false`, they only test the release: they run
 every step, including the build, the signing and the checks of what would be
 published, but skip the publication itself. This allows testing a release on
-every push or pull request, without a tag and without publishing anything, as
-the `*-release-test.yml` files of this repository do.
+every push, pull request or tag without publishing anything, as the
+`*-release-test.yml` files of this repository do.
 
 ```yaml
 name: latex-release-test
@@ -568,9 +568,9 @@ Inputs:
 
 - `workdir` (default: `.`): Directory of the Maven project.
 - `publishing` (default: `true`): Publish to Maven Central. When `false`, use
-  `0.0.0` as the version, skip the check of the other workflow runs, and build
-  and sign the bundle without uploading it, failing if the artifacts were not
-  signed.
+  the tag as the version, or `0.0.0` when not run by a tag, skip the check of
+  the other workflow runs, and build and sign the bundle without uploading it,
+  failing if the artifacts were not signed.
 
 Secrets:
 
@@ -663,9 +663,9 @@ Inputs:
 
 - `workdir` (default: `.`): Directory of the Maven project.
 - `publishing` (default: `true`): Deploy to GitHub Packages and create the
-  release. When `false`, use `0.0.0` as the version, skip the check of the
-  other workflow runs, deploy to the local `target/dry-run` directory and list
-  the JARs instead of creating the release.
+  release. When `false`, use the tag as the version, or `0.0.0` when not run by
+  a tag, skip the check of the other workflow runs, deploy to the local
+  `target/dry-run` directory and list the JARs instead of creating the release.
 
 ```yaml
 'on':

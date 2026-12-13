@@ -158,7 +158,7 @@ jobs:
           version="${GITHUB_REF_NAME}"
           options=()
           if [[ "${PUBLISHING}" == "false" ]]; then
-            version="0.0.0"
+            [[ "${version}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || version="0.0.0"
             options=(-DskipPublishing=true)
           fi
           [[ "${version}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1

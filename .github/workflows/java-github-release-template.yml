@@ -110,7 +110,7 @@ jobs:
           version="${GITHUB_REF_NAME}"
           repository=()
           if [[ "${PUBLISHING}" == "false" ]]; then
-            version="0.0.0"
+            [[ "${version}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || version="0.0.0"
             repository=("-DaltDeploymentRepository=dry-run::file://${PWD}/target/dry-run")
           fi
           [[ "${version}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
@@ -132,7 +132,9 @@ jobs:
           PUBLISHING: ${{ inputs.publishing }}
         run: |
           if [[ "${PUBLISHING}" == "false" ]]; then
-            artifact="target/${GITHUB_REPOSITORY#*/}-0.0.0"
+            version="${GITHUB_REF_NAME}"
+            [[ "${version}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || version="0.0.0"
+            artifact="target/${GITHUB_REPOSITORY#*/}-${version}"
             ls -l "${artifact}.jar" "${artifact}-sources.jar" "${artifact}-javadoc.jar"
             exit 0
           fi
