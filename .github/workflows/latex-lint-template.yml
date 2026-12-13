@@ -36,4 +36,12 @@ jobs:
               echo "No '*.tex'. files found.";
               exit 0;
             }
-            lacheck "${files[@]}"
+            status=0
+            for file in "${files[@]}"; do
+              report="$(cd "$(dirname "${file}")" && lacheck "$(basename "${file}")")"
+              if grep -q '^"' <<< "${report}"; then
+                printf '%s\n' "${report}"
+                status=1
+              fi
+            done
+            exit "${status}"
