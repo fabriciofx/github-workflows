@@ -11,6 +11,11 @@ name: c-cpp-release-template
         required: false
         default: "."
         type: string
+      dry_run:
+        description: "Run every step but skip the publication"
+        required: false
+        default: false
+        type: boolean
     secrets:
       gh_token:
         description: "GitHub token"
@@ -170,6 +175,11 @@ jobs:
       - name: Release artifacts
         env:
           GH_TOKEN: ${{ secrets.gh_token }}
+          DRY_RUN: ${{ inputs.dry_run }}
         run: |
+          if [[ "${DRY_RUN}" == "true" ]]; then
+            ls -l dist/*.tar.gz
+            exit 0
+          fi
           gh release create "${GITHUB_REF_NAME}" dist/*.tar.gz \
             --repo "${GITHUB_REPOSITORY}" --generate-notes

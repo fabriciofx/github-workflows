@@ -67,6 +67,14 @@ them. Since Ruff formats `#simian-off` as `# simian-off`, keep the Python
 markers inside a `# fmt: off` and `# fmt: on` region. Simian does not support
 these markers in CSS, SCSS, Sass, HTML, TypeScript or XML files.
 
+### Releases
+
+The release templates accept a `dry_run` input (default: `false`). When it is
+`true`, they run every step, including the build, the signing and the checks
+of what would be published, but skip the publication itself. This allows
+testing a release on every push or pull request, without a tag and without
+publishing anything, as the `*-release-test.yml` files of this repository do.
+
 ### Linters
 
 The templates based on [reviewdog](https://github.com/reviewdog) (actionlint,
@@ -332,16 +340,19 @@ Inputs:
 
 ### C/C++ Release
 
-`c-cpp-release-template.yml` builds the project on Linux and macOS and creates
-a GitHub release named after the pushed tag, with the source and binary
-packages and automatically generated release notes. The release must not exist
-yet.
+`c-cpp-release-template.yml` creates a GitHub release named after the pushed
+tag, with automatically generated release notes and the source and binary
+packages of the `linux-dist` and `macos-dist` artifacts, which the C/C++ Build
+template must upload before it, in the same workflow run. The release must not
+exist yet.
 
 Permissions: `contents: write`.
 
 Inputs:
 
 - `workdir` (default: `.`): Directory where the project is built.
+- `dry_run` (default: `false`): List the packages instead of creating the
+  release.
 
 Secrets:
 
@@ -354,7 +365,12 @@ Secrets:
     tags:
       - '[0-9]+.[0-9]+.[0-9]+'
 jobs:
+  c-cpp-build:
+    permissions:
+      contents: read
+    uses: fabriciofx/github-workflows/.github/workflows/c-cpp-build-template.yml@main
   c-cpp-release:
+    needs: c-cpp-build
     permissions:
       contents: write
     uses: fabriciofx/github-workflows/.github/workflows/c-cpp-release-template.yml@main
