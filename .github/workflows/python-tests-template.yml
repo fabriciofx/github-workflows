@@ -29,11 +29,26 @@ permissions:
 jobs:
   python-tests-template:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python:
+          - '3.11'
+          - '3.12'
+          - '3.13'
+          - '3.14'
+          - '3.15'
+    env:
+      UV_PYTHON: ${{ matrix.python }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
         with:
           persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
       - name: Install uv
         working-directory: ${{ inputs.workdir }}
         run: curl -LsSf https://astral.sh/uv/install.sh | sh
