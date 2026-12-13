@@ -5,15 +5,8 @@
 name: latex-release-test
 'on':
   push:
-    branches:
-      - main
-      - master
     tags:
       - '[0-9]+.[0-9]+.[0-9]+'
-  pull_request:
-    branches:
-      - main
-      - master
 defaults:
   run:
     shell: bash -xeuo pipefail {0}

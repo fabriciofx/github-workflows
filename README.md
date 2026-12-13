@@ -74,16 +74,15 @@ The release templates accept a `publishing` input (default: `true`). When it is
 releases or PyPI. When it is `false`, they only test the release: they run
 every step, including the build, the signing and the checks of what would be
 published, but skip the publication itself. This allows testing a release on
-every push, pull request or tag without publishing anything, as the
-`*-release-test.yml` files of this repository do.
+every version tag without publishing anything, as the `*-release-test.yml`
+files of this repository do.
 
 ```yaml
 name: latex-release-test
 'on':
   push:
-    branches:
-      - main
-  pull_request:
+    tags:
+      - '[0-9]+.[0-9]+.[0-9]+'
 permissions: {}
 jobs:
   latex-release-test:
