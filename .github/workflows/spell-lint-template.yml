@@ -27,11 +27,23 @@ jobs:
       - name: Run typos
         uses: reviewdog/action-typos@v1.21.0
         with:
+          workdir: ${{ inputs.workdir }}
           fail_level: info
+      - name: Read misspell ignored words
+        id: misspell
+        working-directory: ${{ inputs.workdir }}
+        run: |
+          words=""
+          if [ -f .misspell ]; then
+            words=$(tr -d '\r' < .misspell | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' -e '/^$/d' | paste -sd, -)
+          fi
+          echo "ignore=${words}" >> "${GITHUB_OUTPUT}"
       - name: Run misspell
         uses: reviewdog/action-misspell@v1.31.1
         with:
           fail_level: info
+          ignore: ${{ steps.misspell.outputs.ignore }}
+          path: ${{ inputs.workdir }}
           exclude: |
             **/node_modules/**
             **/.git/**
