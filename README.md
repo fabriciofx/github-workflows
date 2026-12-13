@@ -18,35 +18,83 @@ Call the desired template from a workflow in the `.github/workflows` directory
 of your repository, passing its inputs in `with` and its secrets in `secrets`:
 
 ```yaml
-name: java-sonar
+name: yaml-lint
 'on':
   push:
     branches:
       - main
   pull_request:
+permissions: {}
 jobs:
-  java-sonar:
-    uses: fabriciofx/github-workflows/.github/workflows/java-sonar-template.yml@main
+  yaml-lint:
+    permissions:
+      contents: read
+    uses: fabriciofx/github-workflows/.github/workflows/yaml-lint-template.yml@main
     with:
-      workdir: "backend"
-    secrets:
-      sr_token: ${{ secrets.SONAR_TOKEN }}
-      sr_organization: ${{ secrets.SONAR_ORGANIZATION }}
-      sr_project_key: ${{ secrets.SONAR_PROJECT_KEY }}
+      workdir: "config"
 ```
 
-Every job has a timeout of 30 minutes and only the permissions it needs.
-Since a called workflow cannot use more permissions than the calling workflow
-grants, the calling workflow must grant at least `contents: read`, plus the
-permissions listed for the template, if any. All inputs are optional. Secrets
-are required unless stated otherwise. The `*-test.yml` files in
-`.github/workflows` are working examples of how to call each template.
+All inputs are optional. Secrets are required unless stated otherwise. Every
+job has a timeout of 30 minutes. The `*-test.yml` files in `.github/workflows`
+are working examples of how to call each template.
+
+### Permissions
+
+Every job of a template declares only the permissions it needs. Since a called
+workflow cannot use more permissions than the calling workflow grants, the
+calling job must grant at least `contents: read`, plus the permissions listed
+in the template section, if any. Grant them in the calling job, as in the
+example above, rather than in the whole workflow.
+
+### Secrets
+
+Templates receive secrets only through `secrets`, never by inheritance. Values
+such as tokens and passwords must be created as repository secrets in
+**Settings → Secrets and variables → Actions → New repository secret** and then
+passed to the template, as in `sr_token: ${{ secrets.SONAR_TOKEN }}`. The
+secret names suggested below are the ones used by the `*-test.yml` files. The
+`GITHUB_TOKEN` secret is created by GitHub for every workflow run and must not
+be created by hand.
+
+### Linters
+
+The templates based on [reviewdog](https://github.com/reviewdog) (actionlint,
+misspell, typos, shfmt, ShellCheck, yamllint and Trivy) check all files, not
+only the changed lines, and fail on any finding, including the informational
+ones.
 
 ## Workflows
 
-### General
+The templates are grouped by language or purpose:
 
-#### Action Lint
+- **General**: `action-lint-template.yml`, `action-security-template.yml`,
+  `any-sonar-template.yml`, `check-semver-tag-template.yml`,
+  `markdown-lint-template.yml`, `spell-lint-template.yml`,
+  `trivy-security-template.yml`, `yaml-lint-template.yml`.
+- **License**: `license-copyright-template.yml`, `license-reuse-template.yml`.
+- **Bash**: `bash-lint-template.yml`, `bash-format-template.yml`.
+- **C/C++**: `c-cpp-build-template.yml`, `c-cpp-windows-build-template.yml`,
+  `c-cpp-release-template.yml`, `c-cpp-duplication-template.yml`.
+- **F#**: `fsharp-build-template.yml`.
+- **Java**: `java-build-template.yml`, `java-build-with-docker-template.yml`,
+  `java-coverage-template.yml`, `java-codecov-template.yml`,
+  `java-dependency-security-template.yml`, `java-duplication-template.yml`,
+  `java-infer-template.yml`, `java-sonar-template.yml`,
+  `java-central-release-template.yml`, `java-sonatype-release-template.yml`,
+  `java-github-release-template.yml`.
+- **LaTeX**: `latex-build-template.yml`, `latex-lint-template.yml`,
+  `latex-release-template.yml`.
+- **Python**: `python-lint-template.yml`, `python-format-template.yml`,
+  `python-tests-template.yml`, `python-release-template.yml`,
+  `python-duplication-template.yml`.
+- **Web**: `css-duplication-template.yml`, `scss-duplication-template.yml`,
+  `html-duplication-template.yml`, `js-duplication-template.yml`,
+  `ts-duplication-template.yml`.
+- **XML**: `xml-lint-template.yml`, `xml-duplication-template.yml`.
+
+## General
+
+### Action Lint
 
 `action-lint-template.yml` checks GitHub workflow files for issues using
 [actionlint](https://github.com/rhysd/actionlint) through
@@ -54,12 +102,15 @@ are required unless stated otherwise. The `*-test.yml` files in
 
 This template has no inputs or secrets.
 
-#### Action Security
+### Action Security
 
 `action-security-template.yml` checks GitHub workflow files for security
 issues using [zizmor](https://github.com/zizmorcore/zizmor) and uploads the
-results to GitHub code scanning. The calling workflow must grant the
-`actions: read`, `contents: read` and `security-events: write` permissions.
+results to GitHub code scanning. Rules can be configured in a
+`.github/zizmor.yml` file, as in this repository. On private repositories,
+code scanning requires GitHub Code Security to be enabled.
+
+Permissions: `actions: read`, `contents: read` and `security-events: write`.
 
 Inputs:
 
@@ -67,14 +118,31 @@ Inputs:
 
 Secrets:
 
-- `gh_token`: GitHub token used by zizmor to query the GitHub API.
+- `gh_token`: GitHub token used by zizmor to query the GitHub API. Use
+  `secrets.GITHUB_TOKEN`.
 
-#### Any Sonar
+```yaml
+jobs:
+  action-security:
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+    uses: fabriciofx/github-workflows/.github/workflows/action-security-template.yml@main
+    secrets:
+      gh_token: ${{ secrets.GITHUB_TOKEN }}
+```
+
+### Any Sonar
 
 `any-sonar-template.yml` analyzes the source code of any language using
 [SonarQube Cloud](https://www.sonarsource.com/products/sonarcloud/). It creates
 a `sonar-project.properties` file in the working directory and runs the
 [SonarQube scan action](https://github.com/SonarSource/sonarqube-scan-action).
+
+To configure it, import the repository into SonarQube Cloud, disable
+**Automatic Analysis** in the project settings (**Administration → Analysis
+Method**), and generate a token in **My Account → Security**.
 
 Inputs:
 
@@ -84,44 +152,72 @@ Inputs:
 
 Secrets:
 
-- `sr_token`: Sonar authentication token.
-- `sr_organization`: Sonar organization (login).
-- `sr_project_key`: Sonar project key.
+- `sr_token`: Sonar authentication token. Suggested secret: `SONAR_TOKEN`.
+- `sr_organization`: Sonar organization key. Suggested secret:
+  `SONAR_ORGANIZATION`.
+- `sr_project_key`: Sonar project key. Suggested secret: `SONAR_PROJECT_KEY`.
 
-#### Check Semver Tag
+```yaml
+jobs:
+  any-sonar:
+    permissions:
+      contents: read
+    uses: fabriciofx/github-workflows/.github/workflows/any-sonar-template.yml@main
+    secrets:
+      sr_token: ${{ secrets.SONAR_TOKEN }}
+      sr_organization: ${{ secrets.SONAR_ORGANIZATION }}
+      sr_project_key: ${{ secrets.SONAR_PROJECT_KEY }}
+```
+
+### Check Semver Tag
 
 `check-semver-tag-template.yml` checks whether the pushed tag follows the
 `MAJOR.MINOR.PATCH` format of [Semantic Versioning](https://semver.org/) and
 cancels the workflow run if it does not. Use it in workflows triggered by tags.
-The calling workflow must grant the `actions: write` permission.
+
+Permissions: `actions: write`, to cancel the workflow run.
 
 This template has no inputs or secrets.
 
-#### Markdown Lint
+```yaml
+'on':
+  push:
+    tags:
+      - '*'
+jobs:
+  check-semver-tag:
+    permissions:
+      actions: write
+    uses: fabriciofx/github-workflows/.github/workflows/check-semver-tag-template.yml@main
+```
+
+### Markdown Lint
 
 `markdown-lint-template.yml` checks Markdown files (`*.md`) using
 [markdownlint-cli2](https://github.com/DavidAnson/markdownlint-cli2) through
 [markdownlint-cli2-action](https://github.com/DavidAnson/markdownlint-cli2-action).
+Rules can be configured in a `.markdownlint-cli2.yaml` or `.markdownlint.yaml`
+file.
 
 Inputs:
 
 - `workdir` (default: `.`): Directory whose Markdown files are checked.
 
-#### Spell Lint
+### Spell Lint
 
 `spell-lint-template.yml` checks the spelling of the source code using
 [typos](https://github.com/crate-ci/typos) and
 [misspell](https://github.com/golangci/misspell), through
 [action-typos](https://github.com/reviewdog/action-typos) and
-[action-misspell](https://github.com/reviewdog/action-misspell). Words listed
-one per line in a `.misspell` file in the working directory are ignored by
-misspell.
+[action-misspell](https://github.com/reviewdog/action-misspell). typos can be
+configured in a `.typos.toml` file. Words listed one per line in a `.misspell`
+file in the working directory are ignored by misspell.
 
 Inputs:
 
 - `workdir` (default: `.`): Directory whose files are checked.
 
-#### Trivy Security
+### Trivy Security
 
 `trivy-security-template.yml` scans the files for known vulnerabilities,
 including development dependencies, using
@@ -133,22 +229,24 @@ Inputs:
 
 - `workdir` (default: `.`): Directory to be scanned.
 
-#### YAML Lint
+### YAML Lint
 
 `yaml-lint-template.yml` checks YAML files (`*.yml`, `*.yaml`) using
 [yamllint](https://github.com/adrienverge/yamllint) through
-[action-yamllint](https://github.com/reviewdog/action-yamllint).
+[action-yamllint](https://github.com/reviewdog/action-yamllint). Rules can be
+configured in a `.yamllint` file.
 
 Inputs:
 
 - `workdir` (default: `.`): Directory whose YAML files are checked.
 
-### License
+## License
 
-#### License Copyright
+### License Copyright
 
 `license-copyright-template.yml` checks that source files contain a copyright
-header line (e.g., "Copyright (C) 2025-2026 Fabrício Barros Cabral") using
+header line (e.g., "Copyright (C) 2025-2026 Fabrício Barros Cabral") matching
+the one in the `LICENSE.txt` file, using
 [copyrights-action](https://github.com/yegor256/copyrights-action). The checked
 files are `*.asm`, `*.bib`, `*.cls`, `*.cpp`, `*.css`, `*.dtx`, `*.g4`,
 `*.groovy`, `*.h`, `*.html`, `*.ini`, `*.ins`, `*.java`, `*.js`, `*.lua`,
@@ -158,17 +256,19 @@ files are `*.asm`, `*.bib`, `*.cls`, `*.cpp`, `*.css`, `*.dtx`, `*.g4`,
 
 This template has no inputs or secrets.
 
-#### License REUSE
+### License REUSE
 
 `license-reuse-template.yml` checks copyright and license compliance using
 [REUSE](https://reuse.software) through
-[reuse-action](https://github.com/fsfe/reuse-action).
+[reuse-action](https://github.com/fsfe/reuse-action). Every file must have
+copyright and license information, either in its header or in a `REUSE.toml`
+file, and the license texts must be in the `LICENSES` directory.
 
 This template has no inputs or secrets.
 
-### Bash
+## Bash
 
-#### Bash Lint
+### Bash Lint
 
 `bash-lint-template.yml` checks Bash scripts (`*.sh`, `*.bash` and files with
 a shebang) for bugs, bad practices and portability problems using
@@ -179,26 +279,29 @@ Inputs:
 
 - `workdir` (default: `.`): Directory whose scripts are checked.
 
-#### Bash Format
+### Bash Format
 
 `bash-format-template.yml` checks the code style of Bash scripts using
 [bashate](https://github.com/openstack/bashate) and
 [shfmt](https://github.com/mvdan/sh) through
-[action-shfmt](https://github.com/reviewdog/action-shfmt).
+[action-shfmt](https://github.com/reviewdog/action-shfmt). shfmt runs with the
+`-ci -sr -i 2 -bn -bl -mn` flags.
 
 Inputs:
 
 - `workdir` (default: `.`): Directory whose scripts are checked.
 
-### C/C++
+## C/C++
 
-The C/C++ templates expect an Autotools project: the working directory must
-contain an executable `autogen.sh` or `configure`, or a `Makefile`, and a
-`configure.ac` from which the package name and version are read. System
-dependencies can be listed, one per line, in `apt-packages.txt` (Linux) and
-`brew-packages.txt` (macOS).
+The C/C++ build and release templates expect an Autotools project. The
+working directory must contain an executable `autogen.sh` or `configure`, or a
+`Makefile`, and a `configure.ac` from which the package name and version are
+read. The `Makefile` must provide the `dist` target, which creates
+`<name>-<version>.tar.gz`, and the `binary-dist` target, which creates
+`<name>-<version>-bin.tar.gz`. System dependencies can be listed, one per line,
+in `apt-packages.txt` (Linux) and `brew-packages.txt` (macOS).
 
-#### C/C++ Build
+### C/C++ Build
 
 `c-cpp-build-template.yml` builds the project on Linux and macOS and uploads
 the source and binary packages as the `linux-dist` and `macos-dist` artifacts.
@@ -207,21 +310,24 @@ Inputs:
 
 - `workdir` (default: `.`): Directory where the project is built.
 
-#### C/C++ Windows Build
+### C/C++ Windows Build
 
 `c-cpp-windows-build-template.yml` builds the project on Windows using
-[MSYS2](https://www.msys2.org/) with MinGW64 and uploads the source and binary
-packages as the `windows-dist` artifact.
+[MSYS2](https://www.msys2.org/) with MinGW64 and uploads the binary package as
+the `windows-dist` artifact.
 
 Inputs:
 
 - `workdir` (default: `.`): Directory where the project is built.
 
-#### C/C++ Release
+### C/C++ Release
 
-`c-cpp-release-template.yml` builds the project on Linux and macOS and
-publishes the source and binary packages in a GitHub release named after the
-pushed tag. The calling workflow must grant the `contents: write` permission.
+`c-cpp-release-template.yml` builds the project on Linux and macOS and creates
+a GitHub release named after the pushed tag, with the source and binary
+packages and automatically generated release notes. The release must not exist
+yet.
+
+Permissions: `contents: write`.
 
 Inputs:
 
@@ -229,9 +335,24 @@ Inputs:
 
 Secrets:
 
-- `gh_token`: GitHub token used to create the release.
+- `gh_token`: GitHub token used to create the release. Use
+  `secrets.GITHUB_TOKEN`.
 
-#### C/C++ Duplication
+```yaml
+'on':
+  push:
+    tags:
+      - '[0-9]+.[0-9]+.[0-9]+'
+jobs:
+  c-cpp-release:
+    permissions:
+      contents: write
+    uses: fabriciofx/github-workflows/.github/workflows/c-cpp-release-template.yml@main
+    secrets:
+      gh_token: ${{ secrets.GITHUB_TOKEN }}
+```
+
+### C/C++ Duplication
 
 `c-cpp-duplication-template.yml` checks C/C++ code (`*.c`, `*.cpp`) for
 duplication using [Simian](https://simian.quandarypeak.com/). Blocks between
@@ -241,9 +362,9 @@ Inputs:
 
 - `workdir` (default: `.`): Directory whose files are checked.
 
-### F\#
+## F\#
 
-#### F# Build
+### F# Build
 
 `fsharp-build-template.yml` restores and builds an F# project on Linux, macOS
 and Windows, with .NET 6, 7, 8 and 9 available. This configuration is inspired
@@ -253,13 +374,15 @@ Inputs:
 
 - `workdir` (default: `.`): Directory where the project is built.
 
-### Java
+## Java
 
-The Java templates use [Maven](https://maven.apache.org/) (or the Maven Wrapper
-`mvnw`, when present) with Java Temurin 25. Some of them require specific Maven
-profiles in the `pom.xml`, as described below.
+The Java templates use [Maven](https://maven.apache.org/), or the Maven Wrapper
+`mvnw` when present, with Java Temurin 25. Some of them require specific Maven
+profiles in the `pom.xml`, as described below. The build templates cache the
+Maven repository; the release templates do not, so that a poisoned cache cannot
+reach the published artifacts.
 
-#### Java Build
+### Java Build
 
 `java-build-template.yml` builds a Java project on Linux, macOS and Windows.
 If the `qulice` profile exists, it is enabled.
@@ -268,7 +391,7 @@ Inputs:
 
 - `workdir` (default: `.`): Directory of the Maven project.
 
-#### Java Build With Docker
+### Java Build With Docker
 
 `java-build-with-docker-template.yml` builds a Java project on Linux, where
 Docker is available (e.g., for tests using
@@ -279,7 +402,7 @@ Inputs:
 
 - `workdir` (default: `.`): Directory of the Maven project.
 
-#### Java Coverage
+### Java Coverage
 
 `java-coverage-template.yml` builds a Java project with the `jacoco` profile,
 which must check the code coverage.
@@ -288,10 +411,11 @@ Inputs:
 
 - `workdir` (default: `.`): Directory of the Maven project.
 
-#### Java Codecov
+### Java Codecov
 
 `java-codecov-template.yml` runs the tests with the `jacoco` profile and
-uploads the coverage report to [Codecov](https://codecov.io).
+uploads the coverage report to [Codecov](https://codecov.io). The upload token
+is found in the repository settings on Codecov.
 
 Inputs:
 
@@ -299,21 +423,31 @@ Inputs:
 
 Secrets:
 
-- `codecov_token`: Codecov upload token.
+- `codecov_token`: Codecov upload token. Suggested secret: `CODECOV_TOKEN`.
 
-#### Java Dependency Security
+```yaml
+jobs:
+  java-codecov:
+    permissions:
+      contents: read
+    uses: fabriciofx/github-workflows/.github/workflows/java-codecov-template.yml@main
+    secrets:
+      codecov_token: ${{ secrets.CODECOV_TOKEN }}
+```
+
+### Java Dependency Security
 
 `java-dependency-security-template.yml` builds a Java project and scans it for
 known vulnerabilities, including development dependencies, using
 [Trivy](https://github.com/aquasecurity/trivy) through
 [action-trivy](https://github.com/reviewdog/action-trivy). Vulnerabilities
-without a fix are ignored.
+without a fix are ignored. If the `qulice` profile exists, it is enabled.
 
 Inputs:
 
 - `workdir` (default: `.`): Directory of the Maven project.
 
-#### Java Duplication
+### Java Duplication
 
 `java-duplication-template.yml` checks Java code (`*.java`) for duplication
 using [Simian](https://simian.quandarypeak.com/). Directories named `it` and
@@ -323,7 +457,7 @@ Inputs:
 
 - `workdir` (default: `.`): Directory whose files are checked.
 
-#### Java Infer
+### Java Infer
 
 `java-infer-template.yml` analyzes Java code using
 [Infer](https://fbinfer.com/) and fails if any issue is found.
@@ -332,11 +466,12 @@ Inputs:
 
 - `workdir` (default: `.`): Directory of the Maven project.
 
-#### Java Sonar
+### Java Sonar
 
 `java-sonar-template.yml` builds a Java project and analyzes it using
 [SonarQube Cloud](https://www.sonarsource.com/products/sonarcloud/) with the
-`sonar` profile.
+`sonar` profile, which must exist in the `pom.xml`. Configure SonarQube Cloud
+as described in the Any Sonar template.
 
 Inputs:
 
@@ -346,19 +481,42 @@ Inputs:
 
 Secrets:
 
-- `sr_token`: Sonar authentication token.
-- `sr_organization`: Sonar organization (login).
-- `sr_project_key`: Sonar project key.
+- `sr_token`: Sonar authentication token. Suggested secret: `SONAR_TOKEN`.
+- `sr_organization`: Sonar organization key. Suggested secret:
+  `SONAR_ORGANIZATION`.
+- `sr_project_key`: Sonar project key. Suggested secret: `SONAR_PROJECT_KEY`.
 
-#### Java Central Release
+```yaml
+jobs:
+  java-sonar:
+    permissions:
+      contents: read
+    uses: fabriciofx/github-workflows/.github/workflows/java-sonar-template.yml@main
+    secrets:
+      sr_token: ${{ secrets.SONAR_TOKEN }}
+      sr_organization: ${{ secrets.SONAR_ORGANIZATION }}
+      sr_project_key: ${{ secrets.SONAR_PROJECT_KEY }}
+```
+
+### Java Central Release
 
 `java-central-release-template.yml` releases a Java project to
 [Maven Central](https://central.sonatype.com/) when a tag in the
 `MAJOR.MINOR.PATCH` format is pushed. The tag becomes the project version.
 Before releasing, it checks that no other workflow run for the latest commit of
 the `main` branch has failed or is still running. The `pom.xml` must contain
-the `sonatype` and `gpg` profiles. The calling workflow must grant the
-`actions: read` permission.
+the `sonatype` profile, which signs the artifacts with the
+[Maven GPG Plugin](https://maven.apache.org/plugins/maven-gpg-plugin/) and
+deploys them to Maven Central. The template adds to the Maven `settings.xml`
+the `central` server, with the user token, and the `gpg` profile, with the
+`gpg.keyname` property, so the `sonatype` profile must use `central` as the
+server ID.
+
+To configure it, verify your namespace and generate a user token in the
+[Central Portal](https://central.sonatype.com/account), and create a GPG key as
+described below.
+
+Permissions: `actions: read` and `contents: read`.
 
 Inputs:
 
@@ -366,11 +524,35 @@ Inputs:
 
 Secrets:
 
-- `release_keyname`: ID of the GPG key used to sign the artifacts.
-- `release_passphrase`: Passphrase of the GPG key.
-- `release_private_key`: GPG private key, in ASCII armor.
-- `release_username`: Username of the Maven Central user token.
-- `release_password`: Password of the Maven Central user token.
+- `release_keyname`: ID of the GPG key used to sign the artifacts. Suggested
+  secret: `GPG_KEYNAME`.
+- `release_passphrase`: Passphrase of the GPG key. Suggested secret:
+  `GPG_PASSPHRASE`.
+- `release_private_key`: GPG private key, in ASCII armor. Suggested secret:
+  `GPG_PRIVATE_KEY`.
+- `release_username`: Username of the Central Portal user token. Suggested
+  secret: `CENTRAL_USERNAME`.
+- `release_password`: Password of the Central Portal user token. Suggested
+  secret: `CENTRAL_PASSWORD`.
+
+```yaml
+'on':
+  push:
+    tags:
+      - '[0-9]+.[0-9]+.[0-9]+'
+jobs:
+  java-central-release:
+    permissions:
+      actions: read
+      contents: read
+    uses: fabriciofx/github-workflows/.github/workflows/java-central-release-template.yml@main
+    secrets:
+      release_keyname: ${{ secrets.GPG_KEYNAME }}
+      release_passphrase: ${{ secrets.GPG_PASSPHRASE }}
+      release_private_key: ${{ secrets.GPG_PRIVATE_KEY }}
+      release_username: ${{ secrets.CENTRAL_USERNAME }}
+      release_password: ${{ secrets.CENTRAL_PASSWORD }}
+```
 
 To create the GPG key:
 
@@ -380,7 +562,8 @@ To create the GPG key:
 gpg --full-generate-key
 ```
 
-- List your keys and copy the key ID (e.g., `0123456789ABDEF0`):
+- List your keys and copy the key ID (e.g., `0123456789ABDEF0`), to be used as
+  `release_keyname`:
 
 ```bash
 gpg --list-secret-keys --keyid-format LONG
@@ -405,13 +588,17 @@ gpg --keyserver keyserver.ubuntu.com --send-keys 0123456789ABDEF0
 gpg --armor --export-secret-keys 0123456789ABDEF0
 ```
 
-#### Java Sonatype Release
+### Java Sonatype Release
 
 `java-sonatype-release-template.yml` releases a Java project to
 [Maven Central](https://central.sonatype.com/) through Sonatype when a tag in
 the `MAJOR.MINOR.PATCH` format is pushed. It works like the Java Central
-Release, but does not check the other workflow runs before releasing. The
-`pom.xml` must contain the `sonatype` and `gpg` profiles.
+Release, including the `sonatype` profile and the GPG key, but it does not
+check the other workflow runs before releasing, and it adds the Sonatype
+credentials to the `settings.xml` as the `oss.sonatype.org` server, so the
+`sonatype` profile must use `oss.sonatype.org` as the server ID.
+
+Permissions: `contents: read`.
 
 Inputs:
 
@@ -419,40 +606,86 @@ Inputs:
 
 Secrets:
 
-- `release_keyname`: ID of the GPG key used to sign the artifacts.
-- `release_passphrase`: Passphrase of the GPG key.
-- `release_private_key`: GPG private key, in ASCII armor.
-- `release_username`: Sonatype username.
-- `release_password`: Sonatype password.
+- `release_keyname`: ID of the GPG key used to sign the artifacts. Suggested
+  secret: `GPG_KEYNAME`.
+- `release_passphrase`: Passphrase of the GPG key. Suggested secret:
+  `GPG_PASSPHRASE`.
+- `release_private_key`: GPG private key, in ASCII armor. Suggested secret:
+  `GPG_PRIVATE_KEY`.
+- `release_username`: Sonatype username. Suggested secret: `OSSRH_USERNAME`.
+- `release_password`: Sonatype password. Suggested secret: `OSSRH_PASSWORD`.
 
-#### Java GitHub Release
+```yaml
+'on':
+  push:
+    tags:
+      - '[0-9]+.[0-9]+.[0-9]+'
+jobs:
+  java-sonatype-release:
+    permissions:
+      contents: read
+    uses: fabriciofx/github-workflows/.github/workflows/java-sonatype-release-template.yml@main
+    secrets:
+      release_keyname: ${{ secrets.GPG_KEYNAME }}
+      release_passphrase: ${{ secrets.GPG_PASSPHRASE }}
+      release_private_key: ${{ secrets.GPG_PRIVATE_KEY }}
+      release_username: ${{ secrets.OSSRH_USERNAME }}
+      release_password: ${{ secrets.OSSRH_PASSWORD }}
+```
+
+### Java GitHub Release
 
 `java-github-release-template.yml` deploys a Java project to
-[GitHub Packages](https://github.com/features/packages) and publishes its JAR,
-sources and Javadoc in a GitHub release when a tag in the `MAJOR.MINOR.PATCH`
-format is pushed. The tag becomes the project version. Before releasing, it
-checks that no other workflow run for the latest commit of the `main` branch
-has failed or is still running. The `pom.xml` must contain the
-`github-packages` profile. The calling workflow must grant the
-`actions: read`, `contents: write` and `packages: write` permissions.
+[GitHub Packages](https://github.com/features/packages) and creates a GitHub
+release named after the pushed tag, with its JAR, sources and Javadoc, when a
+tag in the `MAJOR.MINOR.PATCH` format is pushed. The tag becomes the project
+version, and the release must not exist yet. Before releasing, it checks that
+no other workflow run for the latest commit of the `main` branch has failed or
+is still running.
+
+The `pom.xml` must contain the `github-packages` profile, whose distribution
+repository has the `github-packages` ID and the
+`https://maven.pkg.github.com/<owner>/<repository>` URL. The template
+authenticates to it with the `GITHUB_TOKEN` of the workflow run, so no secret
+is needed. The artifacts must be named
+`<repository>-<version>.jar`, `<repository>-<version>-sources.jar` and
+`<repository>-<version>-javadoc.jar`, where `<repository>` is the name of the
+GitHub repository.
+
+Permissions: `actions: read`, `contents: write` and `packages: write`.
 
 Inputs:
 
 - `workdir` (default: `.`): Directory of the Maven project.
 
-### LaTeX
+```yaml
+'on':
+  push:
+    tags:
+      - '[0-9]+.[0-9]+.[0-9]+'
+jobs:
+  java-github-release:
+    permissions:
+      actions: read
+      contents: write
+      packages: write
+    uses: fabriciofx/github-workflows/.github/workflows/java-github-release-template.yml@main
+```
 
-#### LaTeX Build
+## LaTeX
 
-`latex-build-template.yml` compiles a LaTeX document by running `make` and
-uploads the generated PDF files as the `document` artifact. The working
-directory must contain a `Makefile`.
+### LaTeX Build
+
+`latex-build-template.yml` compiles a LaTeX document by running `make` in a
+[TeX Live](https://github.com/xu-cheng/latex-docker) container and uploads the
+generated PDF files as the `document` artifact. The working directory must
+contain a `Makefile`.
 
 Inputs:
 
 - `workdir` (default: `.`): Directory of the LaTeX document.
 
-#### LaTeX Lint
+### LaTeX Lint
 
 `latex-lint-template.yml` checks LaTeX files (`*.tex`) using
 [lacheck](https://ctan.org/pkg/lacheck) through
@@ -462,12 +695,14 @@ Inputs:
 
 - `workdir` (default: `.`): Directory whose LaTeX files are checked.
 
-#### LaTeX Release
+### LaTeX Release
 
 `latex-release-template.yml` compiles a LaTeX document with the LaTeX Build
-template and publishes the generated PDF files in a GitHub release named after
-the pushed tag. The calling workflow must grant the `contents: write`
-permission.
+template and creates a GitHub release named after the pushed tag, with the
+generated PDF files and automatically generated release notes. The release must
+not exist yet.
+
+Permissions: `contents: write`.
 
 Inputs:
 
@@ -475,11 +710,26 @@ Inputs:
 
 Secrets:
 
-- `gh_token`: GitHub token used to create the release.
+- `gh_token`: GitHub token used to create the release. Use
+  `secrets.GITHUB_TOKEN`.
 
-### Python
+```yaml
+'on':
+  push:
+    tags:
+      - '[0-9]+.[0-9]+.[0-9]+'
+jobs:
+  latex-release:
+    permissions:
+      contents: write
+    uses: fabriciofx/github-workflows/.github/workflows/latex-release-template.yml@main
+    secrets:
+      gh_token: ${{ secrets.GITHUB_TOKEN }}
+```
 
-#### Python Lint
+## Python
+
+### Python Lint
 
 `python-lint-template.yml` checks Python code for errors using
 [Ruff](https://docs.astral.sh/ruff/).
@@ -488,7 +738,7 @@ Inputs:
 
 - `workdir` (default: `.`): Directory of the Python project.
 
-#### Python Format
+### Python Format
 
 `python-format-template.yml` checks the formatting of Python code using
 [Ruff](https://docs.astral.sh/ruff/).
@@ -497,7 +747,7 @@ Inputs:
 
 - `workdir` (default: `.`): Directory of the Python project.
 
-#### Python Tests
+### Python Tests
 
 `python-tests-template.yml` runs the tests of a Python project with Python
 3.11 to 3.15. It runs `make install` and `make test` when there is a
@@ -509,27 +759,62 @@ Inputs:
 
 - `workdir` (default: `.`): Directory of the Python project.
 
-Secrets (optional): when provided, they are decoded from Base64 into the
-`certificates` directory, for tests that need SSL.
+Secrets (optional): when `ssl_server_key` is provided, the three secrets are
+decoded from Base64 into the `certificates` directory, as `server.key`,
+`server.crt` and `ca.crt`, for tests that need SSL. Encode each file with
+`base64 -w 0 <file>` before creating the secret.
 
-- `ssl_server_key`: Private key of the SSL server, encoded in Base64.
-- `ssl_server_crt`: Certificate of the SSL server, encoded in Base64.
-- `ssl_ca_crt`: Certificate of the certificate authority (CA), encoded in
-  Base64.
+- `ssl_server_key`: Private key of the SSL server. Suggested secret:
+  `SSL_SERVER_KEY`.
+- `ssl_server_crt`: Certificate of the SSL server. Suggested secret:
+  `SSL_SERVER_CRT`.
+- `ssl_ca_crt`: Certificate of the certificate authority (CA). Suggested
+  secret: `SSL_CA_CRT`.
 
-#### Python Release
+```yaml
+jobs:
+  python-tests:
+    permissions:
+      contents: read
+    uses: fabriciofx/github-workflows/.github/workflows/python-tests-template.yml@main
+    secrets:
+      ssl_server_key: ${{ secrets.SSL_SERVER_KEY }}
+      ssl_server_crt: ${{ secrets.SSL_SERVER_CRT }}
+      ssl_ca_crt: ${{ secrets.SSL_CA_CRT }}
+```
 
-`python-release-template.yml` builds a Python package and publishes it to
+### Python Release
+
+`python-release-template.yml` builds a Python package, with `uv build` when
+there is a `uv.lock` or with `python -m build` otherwise, and publishes it to
 [PyPI](https://pypi.org/) using
-[trusted publishing](https://docs.pypi.org/trusted-publishers/). Configure your
-repository as a trusted publisher in your PyPI project, and grant the
-`id-token: write` permission in the calling workflow.
+[trusted publishing](https://docs.pypi.org/trusted-publishers/), so no secret
+is needed. To configure it, add a trusted publisher to your PyPI project with
+your GitHub owner, your repository name and the file name of the calling
+workflow (e.g., `python-release.yml`). Note that PyPI
+[does not officially support](https://docs.pypi.org/trusted-publishers/troubleshooting/)
+trusted publishing from reusable workflows.
+
+Permissions: `contents: read` and `id-token: write`.
 
 Inputs:
 
 - `workdir` (default: `.`): Directory of the Python project.
 
-#### Python Duplication
+```yaml
+'on':
+  push:
+    tags:
+      - '[0-9]+.[0-9]+.[0-9]+'
+jobs:
+  python-release:
+    permissions:
+      contents: read
+      id-token: write
+    uses: fabriciofx/github-workflows/.github/workflows/python-release-template.yml@main
+```
+
+### Python Duplication
 
 `python-duplication-template.yml` checks Python code (`*.py`) for duplication
 using [Simian](https://simian.quandarypeak.com/). Blocks between `simian-off`
@@ -539,13 +824,13 @@ Inputs:
 
 - `workdir` (default: `.`): Directory whose files are checked.
 
-### Web
+## Web
 
 The templates below check code for duplication using
 [Simian](https://simian.quandarypeak.com/). Blocks between `simian-off` and
 `simian-on` comments are ignored.
 
-#### CSS Duplication
+### CSS Duplication
 
 `css-duplication-template.yml` checks CSS code (`*.css`).
 
@@ -553,7 +838,7 @@ Inputs:
 
 - `workdir` (default: `.`): Directory whose files are checked.
 
-#### SCSS Duplication
+### SCSS Duplication
 
 `scss-duplication-template.yml` checks SCSS and Sass code (`*.scss`, `*.sass`).
 
@@ -561,7 +846,7 @@ Inputs:
 
 - `workdir` (default: `.`): Directory whose files are checked.
 
-#### HTML Duplication
+### HTML Duplication
 
 `html-duplication-template.yml` checks HTML code (`*.html`, `*.htm`).
 
@@ -569,7 +854,7 @@ Inputs:
 
 - `workdir` (default: `.`): Directory whose files are checked.
 
-#### JavaScript Duplication
+### JavaScript Duplication
 
 `js-duplication-template.yml` checks JavaScript code (`*.js`).
 
@@ -577,7 +862,7 @@ Inputs:
 
 - `workdir` (default: `.`): Directory whose files are checked.
 
-#### TypeScript Duplication
+### TypeScript Duplication
 
 `ts-duplication-template.yml` checks TypeScript code (`*.ts`).
 
@@ -585,17 +870,18 @@ Inputs:
 
 - `workdir` (default: `.`): Directory whose files are checked.
 
-### XML
+## XML
 
-#### XML Lint
+### XML Lint
 
 `xml-lint-template.yml` checks the formatting of XML files (`*.xml`, `*.xsl`,
 `*.xsd`, `*.xhtml`) using [xcop](https://github.com/yegor256/xcop) through
-[xcop-action](https://github.com/g4s8/xcop-action).
+[xcop-action](https://github.com/g4s8/xcop-action). Each file must also contain
+the text of the `LICENSE.txt` file in a comment.
 
 This template has no inputs or secrets.
 
-#### XML Duplication
+### XML Duplication
 
 `xml-duplication-template.yml` checks XML files (`*.xml`) for duplication using
 [Simian](https://simian.quandarypeak.com/). Blocks between `simian-off` and
