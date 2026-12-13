@@ -41,7 +41,7 @@ For more information, see
 
 `yaml-lint` checks YAML files (`*.yml`, `*.yaml`) using
 [yamllint](https://github.com/adrienverge/yamllint). To more information, see
-[action-yamllint](https://github.com/ibiqlik/action-yamllint).
+[action-yamllint](https://github.com/reviewdog/action-yamllint).
 
 ### Typos
 

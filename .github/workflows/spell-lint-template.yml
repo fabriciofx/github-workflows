@@ -29,6 +29,7 @@ jobs:
         with:
           workdir: ${{ inputs.workdir }}
           fail_level: info
+          filter_mode: nofilter
           typos_flags: --exclude .misspell
       - name: Read misspell ignored words
         id: misspell
@@ -43,6 +44,7 @@ jobs:
         uses: reviewdog/action-misspell@v1.31.1
         with:
           fail_level: info
+          filter_mode: nofilter
           ignore: ${{ steps.misspell.outputs.ignore }}
           path: ${{ inputs.workdir }}
           exclude: |

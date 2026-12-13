@@ -22,3 +22,4 @@ jobs:
         uses: reviewdog/action-actionlint@v1.85.1
         with:
           fail_level: info
+          filter_mode: nofilter

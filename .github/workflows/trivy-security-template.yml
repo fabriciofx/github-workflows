@@ -23,12 +23,12 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
       - name: Run trivy
-        uses: aquasecurity/trivy-action@master
+        uses: reviewdog/action-trivy@v1.18.0
         env:
-            TRIVY_INCLUDE_DEV_DEPS: true
+          TRIVY_INCLUDE_DEV_DEPS: true
         with:
-          scan-type: "fs"
-          scan-ref: "."
-          exit-code: "1"
-          ignore-unfixed: true
-          timeout: "10m0s"
+          fail_level: info
+          filter_mode: nofilter
+          trivy_command: fs
+          trivy_target: .
+          trivy_flags: --ignore-unfixed --timeout 10m0s
