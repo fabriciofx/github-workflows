@@ -40,4 +40,4 @@ jobs:
         working-directory: ${{ inputs.workdir }}
         run: |
           java -jar "${RUNNER_TEMP}/simian.jar" -threshold=16 \
-            -ignoreBlocks="simian-off:simian-on" "**/*.{html,htm}"
+            -ignoreBlocks="simian-off:simian-on" "*.html" "**/*.html" "*.htm" "**/*.htm"
