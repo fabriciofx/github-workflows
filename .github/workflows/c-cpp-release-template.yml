@@ -91,14 +91,6 @@ jobs:
         uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - name: Detect working directory
-        id: detect
-        run: |
-          if [[ -d c-cpp ]]; then
-            echo "dir=c-cpp" >> "${GITHUB_OUTPUT}"
-          else
-            echo "dir=." >> "${GITHUB_OUTPUT}"
-          fi
       - name: Install dependencies
         working-directory: ${{ inputs.workdir }}
         run: |
