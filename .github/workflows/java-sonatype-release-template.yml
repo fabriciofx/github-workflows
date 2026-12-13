@@ -58,8 +58,8 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ~/.m2/repository
-          key: ${{ runner.os }}-jdk-21-maven-${{ hashFiles('**/pom.xml') }}
-          restore-keys: ${{ runner.os }}-jdk-21-maven-
+          key: ${{ runner.os }}-jdk-25-maven-${{ hashFiles('**/pom.xml') }}
+          restore-keys: ${{ runner.os }}-jdk-25-maven-
       - name: Download and install xmlstarlet
         working-directory: ${{ inputs.workdir }}
         run: |
