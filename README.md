@@ -693,6 +693,8 @@ Permissions: `contents: write`.
 Inputs:
 
 - `workdir` (default: `.`): Directory of the LaTeX document.
+- `dry_run` (default: `false`): List the PDF files instead of creating the
+  release.
 
 Secrets:
 
