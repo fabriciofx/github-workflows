@@ -26,10 +26,11 @@ jobs:
         uses: reviewdog/action-trivy@v1.18.0
         env:
           TRIVY_INCLUDE_DEV_DEPS: true
+          TRIVY_IGNORE_UNFIXED: true
         with:
           fail_level: info
           filter_mode: nofilter
           working_directory: ${{ inputs.workdir }}
           trivy_command: fs
           trivy_target: .
-          trivy_flags: --ignore-unfixed --timeout 10m0s
+          trivy_flags: --timeout 10m0s
