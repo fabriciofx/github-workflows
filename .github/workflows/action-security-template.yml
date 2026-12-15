@@ -38,3 +38,4 @@ jobs:
         with:
           token: ${{ secrets.gh_token }}
           inputs: ${{ inputs.workdir }}
+          persona: auditor
