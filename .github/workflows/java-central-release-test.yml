@@ -11,8 +11,8 @@ permissions: {}
 jobs:
   java-central-release-test:
     permissions:
-      actions: read
-      contents: read
+      actions: read  # read workflow runs status
+      contents: read  # read repository contents
     uses: fabriciofx/github-workflows/.github/workflows/java-central-release-template.yml@main
     with:
       workdir: "java/test"

@@ -17,6 +17,7 @@ defaults:
 permissions: {}
 jobs:
   scss-duplication-template:
+    name: scss-duplication-template
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:

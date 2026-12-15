@@ -14,7 +14,7 @@ permissions: {}
 jobs:
   latex-release-test:
     permissions:
-      contents: write
+      contents: write  # create GitHub releases
     uses: fabriciofx/github-workflows/.github/workflows/latex-release-template.yml@main
     with:
       workdir: "latex/test"

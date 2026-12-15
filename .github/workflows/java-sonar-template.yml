@@ -32,6 +32,7 @@ defaults:
 permissions: {}
 jobs:
   java-sonar-template:
+    name: java-sonar-template
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:

@@ -11,6 +11,7 @@ defaults:
 permissions: {}
 jobs:
   license-copyright-template:
+    name: license-copyright-template
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -21,4 +22,4 @@ jobs:
         with:
           persist-credentials: false
       - name: Check copyright header
-        uses: yegor256/copyrights-action@d063e6775d2e43aad3cdd351f0423aa7ed22c167
+        uses: yegor256/copyrights-action@597733b4b433341822e601cbe3316fd45031fec8  # 0.0.12

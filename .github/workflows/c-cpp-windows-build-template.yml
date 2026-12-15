@@ -13,10 +13,11 @@ name: c-cpp-windows-build-template
         type: string
 defaults:
   run:
-    shell: msys2 {0}
+    shell: msys2 {0}  # zizmor: ignore[misfeature] MSYS2 requires its own shell wrapper
 permissions: {}
 jobs:
   c-cpp-windows-build-template:
+    name: c-cpp-windows-build-template
     runs-on: windows-2025
     timeout-minutes: 30
     permissions:

@@ -17,6 +17,7 @@ defaults:
 permissions: {}
 jobs:
   markdown-lint-template:
+    name: markdown-lint-template
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -27,6 +28,6 @@ jobs:
         with:
           persist-credentials: false
       - name: Lint Markdown files
-        uses: DavidAnson/markdownlint-cli2-action@4db3dfc2cb719a5a152cb38efef6e2e50db98973
+        uses: DavidAnson/markdownlint-cli2-action@3ce8f712b5d8f31acd8e201be6d97e3d2bb23eb7  # v25.1.0
         with:
           globs: '${{ inputs.workdir }}/**/*.md'

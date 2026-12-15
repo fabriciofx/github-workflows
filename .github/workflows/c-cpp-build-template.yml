@@ -17,6 +17,7 @@ defaults:
 permissions: {}
 jobs:
   c-cpp-linux-build-template:
+    name: c-cpp-linux-build-template
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -97,6 +98,7 @@ jobs:
           name: linux-dist
           path: "${{ inputs.workdir }}/dist/*.tar.gz"
   c-cpp-macos-build-template:
+    name: c-cpp-macos-build-template
     runs-on: macos-26
     timeout-minutes: 30
     permissions:

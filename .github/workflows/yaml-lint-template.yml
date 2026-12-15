@@ -17,6 +17,7 @@ defaults:
 permissions: {}
 jobs:
   yaml-lint-template:
+    name: yaml-lint-template
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:

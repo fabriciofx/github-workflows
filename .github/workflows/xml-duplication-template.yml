@@ -17,6 +17,7 @@ defaults:
 permissions: {}
 jobs:
   xml-duplication-template:
+    name: xml-duplication-template
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:

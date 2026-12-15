@@ -11,7 +11,7 @@ permissions: {}
 jobs:
   c-cpp-release-test:
     permissions:
-      contents: write
+      contents: write  # create GitHub releases
     uses: fabriciofx/github-workflows/.github/workflows/c-cpp-release-template.yml@main
     with:
       workdir: "c-cpp/test"

@@ -11,6 +11,7 @@ defaults:
 permissions: {}
 jobs:
   xml-lint-template:
+    name: xml-lint-template
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -21,4 +22,4 @@ jobs:
         with:
           persist-credentials: false
       - name: Lint XML files
-        uses: g4s8/xcop-action@4e93f123cab886ca8e481a737ee586bc9f02d228
+        uses: g4s8/xcop-action@4e93f123cab886ca8e481a737ee586bc9f02d228  # v1.3

@@ -11,5 +11,5 @@ permissions: {}
 jobs:
   check-semver-tag-test:
     permissions:
-      actions: write
+      actions: write  # cancel the running workflow
     uses: fabriciofx/github-workflows/.github/workflows/check-semver-tag-template.yml@main

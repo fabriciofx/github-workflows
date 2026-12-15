@@ -22,12 +22,13 @@ defaults:
 permissions: {}
 jobs:
   java-github-release-template:
+    name: java-github-release-template
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
-      actions: read
-      contents: write
-      packages: write
+      actions: read  # read workflow runs status
+      contents: write  # create GitHub releases
+      packages: write  # publish packages to GitHub Packages
     steps:
       - name: Check workflow status
         if: ${{ inputs.publishing }}

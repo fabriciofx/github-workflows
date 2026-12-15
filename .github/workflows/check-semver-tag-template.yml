@@ -11,10 +11,11 @@ defaults:
 permissions: {}
 jobs:
   check-semver-tag-template:
+    name: check-semver-tag-template
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
-      actions: write
+      actions: write  # cancel the running workflow
     steps:
       - name: Check semantic version tag name
         id: workflows

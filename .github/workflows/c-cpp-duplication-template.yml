@@ -17,6 +17,7 @@ defaults:
 permissions: {}
 jobs:
   c-cpp-duplication-template:
+    name: c-cpp-duplication-template
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:

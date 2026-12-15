@@ -16,9 +16,9 @@ permissions: {}
 jobs:
   action-security-test:
     permissions:
-      actions: read
-      contents: read
-      security-events: write
+      actions: read  # read workflow runs status
+      contents: read  # read repository contents
+      security-events: write  # upload SARIF results to code scanning
     uses: fabriciofx/github-workflows/.github/workflows/action-security-template.yml@main
     secrets:
       gh_token: ${{ secrets.GITHUB_TOKEN }}

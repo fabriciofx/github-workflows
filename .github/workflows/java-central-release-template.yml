@@ -38,11 +38,12 @@ defaults:
 permissions: {}
 jobs:
   java-central-release-template:
+    name: java-central-release-template
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
-      actions: read
-      contents: read
+      actions: read  # read workflow runs status
+      contents: read  # read repository contents
     steps:
       - name: Check workflow status
         if: ${{ inputs.publishing }}

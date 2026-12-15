@@ -17,6 +17,7 @@ defaults:
 permissions: {}
 jobs:
   java-linux-build-template:
+    name: java-linux-build-template
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     permissions:
@@ -53,6 +54,7 @@ jobs:
           fi
           "${mvn}" --errors --batch-mode install "${profiles[@]}"
   java-macos-build-template:
+    name: java-macos-build-template
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     permissions:
@@ -89,6 +91,7 @@ jobs:
           fi
           "${mvn}" --errors --batch-mode install "${profiles[@]}"
   java-windows-build-template:
+    name: java-windows-build-template
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     permissions:

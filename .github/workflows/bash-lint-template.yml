@@ -17,6 +17,7 @@ defaults:
 permissions: {}
 jobs:
   bash-lint-template:
+    name: bash-lint-template
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:

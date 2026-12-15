@@ -14,8 +14,8 @@ permissions: {}
 jobs:
   python-release-test:
     permissions:
-      contents: read
-      id-token: write
+      contents: read  # read repository contents
+      id-token: write  # publish to PyPI via trusted publishing (OIDC)
     uses: fabriciofx/github-workflows/.github/workflows/python-release-template.yml@main
     with:
       workdir: "python/test"
