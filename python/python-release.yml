@@ -10,9 +10,10 @@ name: python-release
 defaults:
   run:
     shell: bash -xeuo pipefail {0}
-permissions:
-  id-token: write
-  contents: read
+permissions: {}
 jobs:
   python-release:
+    permissions:
+      contents: read  # read repository contents
+      id-token: write  # publish to PyPI via trusted publishing (OIDC)
     uses: fabriciofx/github-workflows/.github/workflows/python-release-template.yml@main

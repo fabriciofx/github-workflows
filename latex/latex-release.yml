@@ -10,10 +10,11 @@ name: latex-release
 defaults:
   run:
     shell: bash -xeuo pipefail {0}
-permissions:
-  contents: write
+permissions: {}
 jobs:
   latex-release:
+    permissions:
+      contents: write  # create GitHub releases
     uses: fabriciofx/github-workflows/.github/workflows/latex-release-template.yml@main
     secrets:
       gh_token: ${{ secrets.GITHUB_TOKEN }}

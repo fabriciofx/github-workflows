@@ -7,12 +7,12 @@ name: java-central-release
   push:
     tags:
       - '[0-9]+.[0-9]+.[0-9]+'
-permissions:
-  actions: read
-  security-events: write
-  contents: read
+permissions: {}
 jobs:
   java-central-release:
+    permissions:
+      actions: read  # read workflow runs status
+      contents: read  # read repository contents
     uses: fabriciofx/github-workflows/.github/workflows/java-central-release-template.yml@main
     secrets:
       release_keyname: ${{ secrets.GPG_KEYNAME }}

@@ -7,10 +7,11 @@ name: c-cpp-release
   push:
     tags:
       - '[0-9]+.[0-9]+.[0-9]+'
-permissions:
-  contents: read
+permissions: {}
 jobs:
   c-cpp-release:
+    permissions:
+      contents: write  # create GitHub releases
     uses: fabriciofx/github-workflows/.github/workflows/c-cpp-release-template.yml@main
     secrets:
       gh_token: ${{ secrets.GITHUB_TOKEN }}
