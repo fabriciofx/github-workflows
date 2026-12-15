@@ -770,17 +770,12 @@ Inputs:
 
 - `workdir` (default: `.`): Directory of the Python project.
 
-Secrets (optional): when `ssl_server_key` is provided, the three secrets are
-decoded from Base64 into the `certificates` directory, as `server.key`,
-`server.crt` and `ca.crt`, for tests that need SSL. Encode each file with
-`base64 -w 0 <file>` before creating the secret.
-
-- `ssl_server_key`: Private key of the SSL server. Suggested secret:
-  `SSL_SERVER_KEY`.
-- `ssl_server_crt`: Certificate of the SSL server. Suggested secret:
-  `SSL_SERVER_CRT`.
-- `ssl_ca_crt`: Certificate of the certificate authority (CA). Suggested
-  secret: `SSL_CA_CRT`.
+It also creates throwaway SSL certificates, valid for one day, in the
+`certificates` directory, for tests that need SSL: a certificate authority
+(`ca.crt` and `ca.key`, whose key is encrypted with a discarded password) and
+a server certificate for `localhost`, `127.0.0.1` and `::1` (`server.crt`
+and `server.key`), signed by it. The workflow fails if the project already
+has a `certificates` directory.
 
 ```yaml
 jobs:
@@ -788,10 +783,6 @@ jobs:
     permissions:
       contents: read
     uses: fabriciofx/github-workflows/.github/workflows/python-tests-template.yml@main
-    secrets:
-      ssl_server_key: ${{ secrets.SSL_SERVER_KEY }}
-      ssl_server_crt: ${{ secrets.SSL_SERVER_CRT }}
-      ssl_ca_crt: ${{ secrets.SSL_CA_CRT }}
 ```
 
 ### Python Release
