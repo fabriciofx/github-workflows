@@ -64,7 +64,7 @@ jobs:
           sonar.objc.file.suffixes=-
           EOF
       - name: Run Sonar
-        uses: SonarSource/sonarqube-scan-action@v8.5
+        uses: SonarSource/sonarqube-scan-action@v9.0
         with:
           projectBaseDir: ${{ inputs.workdir }}
         env:
