@@ -28,7 +28,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Lint YAML files
-        uses: reviewdog/action-yamllint@v1.26.3
+        uses: reviewdog/action-yamllint@v1.26.4
         with:
           fail_level: info
           filter_mode: nofilter
