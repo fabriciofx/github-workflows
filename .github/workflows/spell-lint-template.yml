@@ -44,7 +44,7 @@ jobs:
           fi
           echo "ignore=${words}" >> "${GITHUB_OUTPUT}"
       - name: Run misspell
-        uses: reviewdog/action-misspell@v1.31.1
+        uses: reviewdog/action-misspell@v1.31.2
         with:
           fail_level: info
           filter_mode: nofilter
