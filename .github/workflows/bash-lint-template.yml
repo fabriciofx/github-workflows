@@ -28,7 +28,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Run shellcheck
-        uses: reviewdog/action-shellcheck@v1.36.0
+        uses: reviewdog/action-shellcheck@v1.36.1
         with:
           fail_level: info
           filter_mode: nofilter
