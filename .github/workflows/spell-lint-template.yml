@@ -28,7 +28,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Run typos
-        uses: reviewdog/action-typos@v1.21.0
+        uses: reviewdog/action-typos@v1.22.0
         with:
           workdir: ${{ inputs.workdir }}
           fail_level: info
